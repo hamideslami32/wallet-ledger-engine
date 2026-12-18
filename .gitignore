@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+db.sqlite3
+.venv/
+.DS_Store
+
+# Personal notes, not part of the submission
+docs/guide.md
+CONVERSATION_HANDOFF.md
