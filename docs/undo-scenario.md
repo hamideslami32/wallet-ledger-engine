@@ -52,6 +52,7 @@ sequenceDiagram
 
 ```mermaid
 stateDiagram-v2
+    direction LR
     [*] --> COMPLETED : execute()
     COMPLETED --> REVERSED : undo() succeeds
     COMPLETED --> COMPLETED : undo() rejected

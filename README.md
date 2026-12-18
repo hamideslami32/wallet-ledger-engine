@@ -33,7 +33,8 @@ wallet_ledger_engine/
 │   ├── management/commands/demo_scenario.py
 │   └── tests/                    ۳۲ تست
 ├── scripts/
-│   └── api_demo.py               آزمایش خودکار API روی سرور در حال اجرا
+│   ├── api_demo.py               آزمایش خودکار API روی سرور در حال اجرا
+│   └── build_pdf/                ساخت دوبارهٔ PDF مستندات از روی فایل‌های Markdown
 └── docs/
     ├── design.md                 معماری، نمودار کلاس، الگوی فرمان
     ├── undo-scenario.md          سناریوی لغو تراکنش
@@ -151,6 +152,16 @@ Quit the server with CONTROL-C.
 | `Error: That port is already in use` | درگاه دیگری بدهید: `python manage.py runserver 8080` |
 | `You have 1 unapplied migration(s)` | دستور `python manage.py migrate` را بزنید |
 | خطای ۴۰۴ در `http://127.0.0.1:8000/` | طبیعی است؛ فقط مسیرهای API (مثلاً `/wallets/`) وجود دارند |
+
+## ساخت دوبارهٔ PDF مستندات
+
+PDF از روی `docs/design.md`، `docs/undo-scenario.md`، `docs/test-scenarios.md` و بخش «نحوهٔ اجرا» همین فایل ساخته می‌شود و پس از تغییر آن‌ها باید دوباره ساخته شود. نیازمند Node.js و Google Chrome است:
+
+```bash
+cd scripts/build_pdf
+npm install
+node build.mjs
+```
 
 ## API
 

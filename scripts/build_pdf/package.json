@@ -1,0 +1,15 @@
+{
+  "name": "wallet-ledger-docs-pdf",
+  "private": true,
+  "description": "Builds docs/Wallet-Ledger-Engine-Documentation.pdf from the Markdown docs",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "marked": "^15.0.0",
+    "mermaid": "^11.4.0",
+    "playwright-core": "^1.49.0",
+    "vazirmatn": "^33.0.0"
+  }
+}
