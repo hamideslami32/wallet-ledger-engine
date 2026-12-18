@@ -10,7 +10,7 @@
 // gets a landscape page. Uses the installed Google Chrome, or Playwright's
 // Chromium if Chrome is missing (`npx playwright-core install chromium`).
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Marked } from "marked";
@@ -80,6 +80,14 @@ const toc = [
   "پیوست — نحوهٔ اجرای پروژه",
 ];
 
+// Optional cover details, kept out of git: scripts/build_pdf/student.json, e.g.
+//   { "دانشجو": "…", "شمارهٔ دانشجویی": "…", "زمان کلاس": "…" }
+const studentFile = join(HERE, "student.json");
+const student = existsSync(studentFile) ? JSON.parse(readFileSync(studentFile, "utf8")) : {};
+const studentRows = Object.entries(student)
+  .map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(String(v))}</td></tr>`)
+  .join("\n    ");
+
 const cover = `
 <section class="cover">
   <p class="course">درس اصول طراحی نرم‌افزار · ردیف پروژه ۱۷</p>
@@ -88,6 +96,7 @@ const cover = `
   <hr>
   <p class="lead">مدل‌سازی تراکنش‌ها با الگوی فرمان (Command)، سازوکار بازگردانی (Undo)، تفکیک لایه‌های دامنه و ثبت تاریخچهٔ حسابرسی</p>
   <table class="meta">
+    ${studentRows}
     <tr><th>سرفصل</th><td>الگوهای طراحی، معماری نرم‌افزار</td></tr>
     <tr><th>دامنه</th><td>شارژ اعتبار، انتقال داخلی میان کاربران، گزارش تراکنش</td></tr>
     <tr><th>پیاده‌سازی</th><td><code>Python</code> / <code>Django</code></td></tr>

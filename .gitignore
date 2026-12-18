@@ -11,3 +11,5 @@ CONVERSATION_HANDOFF.md
 # PDF build
 scripts/build_pdf/node_modules/
 scripts/build_pdf/.build/
+scripts/build_pdf/student.json
+*.zip
