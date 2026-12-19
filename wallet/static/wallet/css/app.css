@@ -1,0 +1,93 @@
+@font-face {
+  font-family: Vazirmatn;
+  src: url("../fonts/Vazirmatn-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Vazirmatn;
+  src: url("../fonts/Vazirmatn-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: Vazirmatn;
+  src: url("../fonts/Vazirmatn-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: Vazirmatn;
+  src: url("../fonts/Vazirmatn-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --navy: #0f2744;
+  --teal: #0f766e;
+  --ink: #1b2430;
+  --muted: #5b6b7c;
+  --line: #d7e1e8;
+  --paper: #f4f6f8;
+  --card: #fff;
+  --shadow: 0 10px 28px rgba(15, 39, 68, 0.07);
+}
+
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  margin: 0;
+  font-family: Vazirmatn, Tahoma, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+a { color: var(--teal); }
+.wrap { width: min(1248px, calc(100% - 32px)); margin-inline: auto; }
+
+.site-header { background: var(--navy); color: #fff; }
+.site-header .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  min-height: 72px;
+  padding-block: 8px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 800;
+}
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--teal);
+  display: grid;
+  place-items: center;
+}
+.nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.nav a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: #e2ebf3;
+  text-decoration: none;
+  font-weight: 600;
+}
+.nav a.active, .nav a:hover { background: #26425e; color: #fff; }
+
+.page { display: flex; flex-direction: column; gap: 20px; padding: 24px 0 36px; }
+.crumb { color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.page-title { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: end; }
+.page-title h1 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.2rem); font-weight: 800; }
+.page-title p { margin: 8px 0 0; color: var(--muted); line-height: 1.8; }
+
+.site-footer { border-top: 1px solid var(--line); background: #edf2f5; color: var(--muted); }
+.site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 16px 0; }

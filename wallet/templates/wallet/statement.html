@@ -1,0 +1,39 @@
+{% extends "wallet/base.html" %}
+{% block title %}صورت‌حساب {{ st.owner }}{% endblock %}
+{% block nav_panel %}active{% endblock %}
+{% block crumb %}<div class="crumb"><a href="{% url 'ui-home' %}">خانه</a><span>/</span><span>پنل کاربر</span></div>{% endblock %}
+{% block content %}
+<div class="page-title">
+  <div>
+    <h1>صورت‌حساب کامل</h1>
+    <p>{{ st.owner }}</p>
+  </div>
+  <a class="btn btn-secondary" href="{% url 'ui-panel' %}?wallet={{ st.wallet_id }}">بازگشت به حساب</a>
+</div>
+<section class="card">
+  <div class="card-head page-title">
+    <div>
+      <h2>ثبت‌های دفتر کل</h2>
+      <p>ثبت‌های جبرانی در کنار ثبت‌های اصلی باقی می‌مانند.</p>
+    </div>
+    <div class="balance-card" style="padding:8px 16px">موجودی فعلی <strong class="num">{{ st.balance }}</strong></div>
+  </div>
+  <table class="data">
+    <thead><tr><th>زمان</th><th>شناسه تراکنش</th><th>نوع</th><th>ثبت</th><th>تغییر</th><th>مانده</th></tr></thead>
+    <tbody>
+      {% for line in lines %}
+      <tr>
+        <td data-label="زمان" class="num">{{ line.created_at|date:"Y-m-d H:i" }}</td>
+        <td data-label="شناسه تراکنش" class="num"><a href="{% url 'ui-transaction' line.transaction_id %}">{{ line.short_id }}</a></td>
+        <td data-label="نوع">{{ line.type }}</td>
+        <td data-label="ثبت"><span class="badge {% if line.reversal %}badge-reversal{% else %}badge-posting{% endif %}">{{ line.kind }}</span></td>
+        <td data-label="تغییر" class="num {% if line.delta < 0 %}minus{% else %}plus{% endif %}">{{ line.delta }}</td>
+        <td data-label="مانده" class="num">{{ line.balance_after }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="empty">هنوز ثبتی در دفتر کل این حساب وجود ندارد.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

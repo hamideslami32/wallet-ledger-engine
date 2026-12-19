@@ -53,7 +53,7 @@ wallet_ledger_engine/
 - **Python ۳.۱۰ یا بالاتر** (روی ۳.۱۲ و ۳.۱۳ آزمایش شده). بررسی نسخه: `python --version` (در ویندوز `py --version`).
 - **pip** (همراه Python نصب می‌شود).
 - نصب پایگاه داده لازم نیست؛ SQLite به‌صورت خودکار و در فایل `db.sqlite3` ساخته می‌شود.
-- تنها وابستگی بیرونی پروژه **Django** است (`requirements.txt`).
+- وابستگی‌ها **Django** و برای اجرای سرور واقعی **gunicorn** هستند (`requirements.txt`).
 
 ### گام ۱ — ساخت محیط مجازی و نصب وابستگی‌ها
 
@@ -140,7 +140,7 @@ Starting development server at http://127.0.0.1:8000/
 Quit the server with CONTROL-C.
 ```
 
-- پروژه **صفحهٔ اصلی ندارد**؛ باز کردن `http://127.0.0.1:8000/` در مرورگر خطای ۴۰۴ می‌دهد و این طبیعی است. مسیرهای API در بخش بعد آمده است.
+- باز کردن `http://127.0.0.1:8000/` صفحهٔ دمو را نشان می‌دهد. مسیرهای API در بخش بعد آمده است.
 - برای تغییر درگاه: `python manage.py runserver 8080`.
 - برای آزمایش خودکار API روی همهٔ سیستم‌ها، در ترمینال دوم `python scripts/api_demo.py` را بزنید (کیف پول می‌سازد، شارژ و انتقال و لغو را امتحان می‌کند و گزارش‌ها را چاپ می‌کند).
 - برای توقف سرور: `Ctrl + C`.
@@ -155,7 +155,7 @@ Quit the server with CONTROL-C.
 | `no such table: wallet_wallet` | دستور `python manage.py migrate` اجرا نشده است |
 | `Error: That port is already in use` | درگاه دیگری بدهید: `python manage.py runserver 8080` |
 | `You have 1 unapplied migration(s)` | دستور `python manage.py migrate` را بزنید |
-| خطای ۴۰۴ در `http://127.0.0.1:8000/` | طبیعی است؛ فقط مسیرهای API (مثلاً `/wallets/`) وجود دارند |
+| صفحهٔ دمو باز نمی‌شود | سرور را با `python manage.py runserver` روشن کنید و `http://127.0.0.1:8000/` را باز کنید |
 
 ## ساخت دوبارهٔ PDF مستندات
 

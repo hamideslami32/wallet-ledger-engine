@@ -1,0 +1,14 @@
+[Unit]
+Description=Wallet ledger engine
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/srv/wallet-ledger
+EnvironmentFile=/srv/wallet-ledger/.env
+ExecStart=/srv/wallet-ledger/.venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8001 --workers 2
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,48 @@
+{% extends "wallet/base.html" %}
+{% block title %}دفتر کل کیف پول{% endblock %}
+{% block nav_home %}active{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <h1>دفتر کل کیف پول</h1>
+    <p>از ساخت حساب تا شارژ و انتقال؛ مسیر هر تراکنش را در دفتر کل و حسابرسی دنبال کنید.</p>
+    <p>ثبت جبرانی به‌جای حذف سوابق</p>
+  </div>
+  <div class="hero-art">{% include "wallet/artwork.html" %}</div>
+</section>
+<section>
+  <h2>بخش‌های سامانه</h2>
+  <div class="dest-grid">
+    <a class="card dest" href="{% url 'ui-register' %}">
+      <span class="tile">＋</span>
+      <h3>ثبت حساب جدید</h3>
+      <p>با نام صاحب حساب، یک کیف پول بسازید.</p>
+      <strong>ثبت حساب</strong>
+    </a>
+    <a class="card dest" href="{% url 'ui-panel' %}">
+      <span class="tile">◉</span>
+      <h3>پنل کاربر</h3>
+      <p>موجودی، شارژ، انتقال و صورت‌حساب کیف پول.</p>
+      <strong>ورود به پنل کاربر</strong>
+    </a>
+    <a class="card dest" href="{% url 'ui-manage' %}">
+      <span class="tile">▦</span>
+      <h3>مدیریت</h3>
+      <p>بررسی حساب‌ها، جزئیات تراکنش‌ها و حسابرسی.</p>
+      <strong>ورود به مدیریت</strong>
+    </a>
+  </div>
+</section>
+<section class="card pad">
+  <h2>قابلیت‌های دفتر کل</h2>
+  <ul class="caps cap-grid">
+    <li>ساخت حساب</li>
+    <li>شارژ</li>
+    <li>انتقال</li>
+    <li>صورت‌حساب</li>
+    <li>جزئیات تراکنش</li>
+    <li>لغو</li>
+    <li>حسابرسی</li>
+  </ul>
+</section>
+{% endblock %}

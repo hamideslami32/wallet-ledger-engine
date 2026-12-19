@@ -1,0 +1,40 @@
+{% extends "wallet/base.html" %}
+{% block title %}حسابرسی{% endblock %}
+{% block nav_manage %}active{% endblock %}
+{% block crumb %}<div class="crumb"><a href="{% url 'ui-home' %}">خانه</a><span>/</span><span>مدیریت</span></div>{% endblock %}
+{% block content %}
+<div class="page-title">
+  <div>
+    <h1>حسابرسی</h1>
+    <p>رویدادهای دفتر کل، از ثبت موفق تا درخواست‌های ردشده.</p>
+  </div>
+  <a class="btn btn-secondary" href="{% url 'ui-manage' %}">بازگشت به مدیریت</a>
+</div>
+{% if transaction %}
+<div class="actions">
+  <span class="badge badge-reversal">فقط این تراکنش</span>
+  <a href="{% url 'ui-audit' %}">نمایش همه</a>
+</div>
+{% endif %}
+<section class="card">
+  <div class="card-head"><h2>رویدادها</h2></div>
+  <table class="data">
+    <thead><tr><th>زمان</th><th>رویداد</th><th>عامل</th><th>شناسه تراکنش</th><th>جزئیات</th></tr></thead>
+    <tbody>
+      {% for event in events %}
+      <tr>
+        <td data-label="زمان" class="num">{{ event.timestamp|date:"Y-m-d H:i" }}</td>
+        <td data-label="رویداد"><span class="badge {% if 'رد' in event.action %}badge-reject{% else %}badge-reversal{% endif %}">{{ event.action }}</span></td>
+        <td data-label="عامل">{{ event.actor }}</td>
+        <td data-label="شناسه تراکنش" class="num">
+          {% if event.transaction_id %}<a href="{% url 'ui-transaction' event.transaction_id %}">{{ event.short_id }}</a>{% else %}—{% endif %}
+        </td>
+        <td data-label="جزئیات">{{ event.details }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="empty">{% if transaction %}رویدادی برای این تراکنش وجود ندارد.{% else %}هنوز رویدادی ثبت نشده است.{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

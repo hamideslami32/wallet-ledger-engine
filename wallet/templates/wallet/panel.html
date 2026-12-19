@@ -1,0 +1,99 @@
+{% extends "wallet/base.html" %}
+{% block title %}پنل کاربر{% endblock %}
+{% block nav_panel %}active{% endblock %}
+{% block crumb %}<div class="crumb"><a href="{% url 'ui-home' %}">خانه</a><span>/</span><span>پنل کاربر</span></div>{% endblock %}
+{% block content %}
+{% if not current %}
+<div class="page-title">
+  <div>
+    <h1>پنل کاربر</h1>
+    <p>حساب خود را انتخاب کنید.</p>
+  </div>
+</div>
+{% if error %}<div class="alert alert-bad">{{ error }}</div>{% endif %}
+<section class="card pad" style="max-width:48rem">
+  <h2>حساب‌ها</h2>
+  {% if wallets %}
+  <ul class="wallet-list">
+    {% for w in wallets %}
+    <li>
+      <a href="?wallet={{ w.id }}">
+        <strong>{{ w.owner }}</strong>
+        <span class="num">{{ w.balance }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty">هنوز حسابی ساخته نشده است. <a href="{% url 'ui-register' %}">ثبت حساب جدید</a></div>
+  {% endif %}
+</section>
+{% else %}
+<div class="page-title">
+  <h1>پنل کاربر</h1>
+  <a class="btn btn-secondary" href="{% url 'ui-panel' %}">تغییر حساب</a>
+</div>
+{% if ok %}<div class="alert alert-ok">{{ ok }}</div>{% endif %}
+{% if error %}<div class="alert alert-bad">{{ error }}</div>{% endif %}
+<section class="card balance-card">
+  <div>
+    <h2>{{ current.owner }}</h2>
+    <p>موجودی کیف پول</p>
+  </div>
+  <div class="amount num">{{ current.balance }}</div>
+  <a class="btn btn-secondary" href="{% url 'ui-statement' current.id %}">صورت‌حساب کامل</a>
+</section>
+<div class="split">
+  <section class="card pad">
+    <h2>شارژ کیف پول</h2>
+    <form method="post" action="{% url 'ui-charge' %}">
+      {% csrf_token %}
+      <input type="hidden" name="wallet" value="{{ current.id }}" />
+      <label class="field" for="charge-amount">مبلغ
+        <input class="num" id="charge-amount" name="amount" required placeholder="100.00" dir="ltr" />
+      </label>
+      <button class="btn btn-primary" type="submit" style="margin-top:16px">شارژ</button>
+    </form>
+  </section>
+  <section class="card pad">
+    <h2>انتقال</h2>
+    <form method="post" action="{% url 'ui-transfer' %}">
+      {% csrf_token %}
+      <input type="hidden" name="source" value="{{ current.id }}" />
+      <label class="field" for="target">حساب مقصد
+        <select id="target" name="target" required>
+          <option value="">انتخاب حساب</option>
+          {% for w in wallets %}<option value="{{ w.id }}">{{ w.owner }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="field" for="transfer-amount" style="margin-top:12px">مبلغ
+        <input class="num" id="transfer-amount" name="amount" required placeholder="40.00" dir="ltr" />
+      </label>
+      <button class="btn btn-primary" type="submit" style="margin-top:16px">انتقال</button>
+    </form>
+  </section>
+</div>
+<section class="card">
+  <div class="card-head page-title">
+    <h2>ثبت‌های اخیر</h2>
+    <a href="{% url 'ui-statement' current.id %}">صورت‌حساب کامل</a>
+  </div>
+  <table class="data">
+    <thead><tr><th>زمان</th><th>نوع</th><th>ثبت</th><th>تغییر</th><th>مانده بعد</th></tr></thead>
+    <tbody>
+      {% for line in lines %}
+      <tr>
+        <td data-label="زمان" class="num">{{ line.created_at|date:"Y-m-d H:i" }}</td>
+        <td data-label="نوع"><a href="{% url 'ui-transaction' line.transaction_id %}">{{ line.type }}</a></td>
+        <td data-label="ثبت"><span class="badge {% if line.reversal %}badge-reversal{% else %}badge-posting{% endif %}">{{ line.kind }}</span></td>
+        <td data-label="تغییر" class="num {% if line.delta < 0 %}minus{% else %}plus{% endif %}">{{ line.delta }}</td>
+        <td data-label="مانده بعد" class="num">{{ line.balance_after }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="empty">هنوز ثبتی در دفتر کل این حساب وجود ندارد.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

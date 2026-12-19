@@ -86,6 +86,12 @@ class WalletService:
         record = self._transactions.get(tx_id)
         return TransactionDetail(record, self._transactions.list_entries_for_transaction(tx_id))
 
+    def list_wallets(self) -> list[Wallet]:
+        return self._wallets.list_all()
+
+    def list_transactions(self, limit: int = 20) -> list[TransactionRecord]:
+        return self._transactions.list_recent(limit)
+
     def get_audit_trail(self, transaction_id=None) -> list[AuditEvent]:
         tx_id: UUID | None = (
             parse_uuid(transaction_id, "transaction") if transaction_id else None

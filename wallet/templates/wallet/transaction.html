@@ -1,0 +1,63 @@
+{% extends "wallet/base.html" %}
+{% block title %}جزئیات تراکنش{% endblock %}
+{% block nav_manage %}active{% endblock %}
+{% block crumb %}<div class="crumb"><a href="{% url 'ui-home' %}">خانه</a><span>/</span><span>مدیریت</span></div>{% endblock %}
+{% block content %}
+<div class="page-title">
+  <h1>جزئیات تراکنش</h1>
+  <a class="btn btn-secondary" href="{% url 'ui-manage' %}">بازگشت به مدیریت</a>
+</div>
+{% if ok %}<div class="alert alert-ok">{{ ok }}</div>{% endif %}
+{% if error %}<div class="alert alert-bad">{{ error }}</div>{% endif %}
+<section class="card pad">
+  <div class="page-title">
+    <h2>تراکنش {{ tx.short_id }}</h2>
+    <div class="actions">
+      {% if tx.reversed %}
+      <button class="btn btn-danger" type="button" disabled title="این تراکنش قبلاً لغو شده است.">لغو</button>
+      {% else %}
+      <button class="btn btn-danger" type="button" data-undo="{% url 'ui-undo' tx.id %}" data-id="{{ tx.short_id }}" data-back="detail">لغو</button>
+      {% endif %}
+      <a class="btn btn-plain" href="{% url 'ui-audit' %}?transaction={{ tx.id }}">حسابرسی این تراکنش</a>
+    </div>
+  </div>
+  <dl class="facts">
+    <div><dt>شناسه</dt><dd class="num">{{ tx.id }}</dd></div>
+    <div><dt>نوع</dt><dd>{{ tx.type }}</dd></div>
+    <div><dt>وضعیت</dt><dd><span class="badge {% if tx.reversed %}badge-reversed{% else %}badge-done{% endif %}">{{ tx.status }}</span></dd></div>
+    <div><dt>عامل</dt><dd>{{ tx.actor }}</dd></div>
+    <div><dt>مبلغ</dt><dd class="num">{{ tx.amount }}</dd></div>
+    <div><dt>زمان ایجاد</dt><dd class="num">{{ tx.created_at|date:"Y-m-d H:i" }}</dd></div>
+    <div><dt>زمان لغو</dt><dd class="num">{% if tx.reversed_at %}{{ tx.reversed_at|date:"Y-m-d H:i" }}{% else %}—{% endif %}</dd></div>
+  </dl>
+</section>
+<section class="card pad">
+  <h2>داده‌های تراکنش</h2>
+  <dl class="facts">
+    {% for label, value in payload_rows %}
+    <div><dt>{{ label }}</dt><dd class="{% if label == 'مبلغ' %}num{% endif %}">{{ value }}</dd></div>
+    {% endfor %}
+  </dl>
+</section>
+<section class="card">
+  <div class="card-head">
+    <h2>ثبت‌های دفتر کل تراکنش</h2>
+    <p>لغو هیچ ردیفی را حذف نمی‌کند.</p>
+  </div>
+  <table class="data">
+    <thead><tr><th>کیف پول</th><th>نوع ثبت</th><th>تغییر</th><th>زمان</th></tr></thead>
+    <tbody>
+      {% for entry in entries %}
+      <tr>
+        <td data-label="کیف پول">{{ entry.owner }}</td>
+        <td data-label="نوع ثبت"><span class="badge {% if entry.reversal %}badge-reversal{% else %}badge-posting{% endif %}">{{ entry.kind }}</span></td>
+        <td data-label="تغییر" class="num {% if entry.delta < 0 %}minus{% else %}plus{% endif %}">{{ entry.delta }}</td>
+        <td data-label="زمان" class="num">{{ entry.created_at|date:"Y-m-d H:i" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" class="empty">ثبتی وجود ندارد.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

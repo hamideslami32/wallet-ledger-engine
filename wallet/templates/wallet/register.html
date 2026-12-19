@@ -1,0 +1,23 @@
+{% extends "wallet/base.html" %}
+{% block title %}ثبت حساب جدید{% endblock %}
+{% block nav_register %}active{% endblock %}
+{% block crumb %}<div class="crumb"><a href="{% url 'ui-home' %}">خانه</a><span>/</span><span>ثبت حساب</span></div>{% endblock %}
+{% block content %}
+<div class="page-title">
+  <div>
+    <h1>ثبت حساب جدید</h1>
+    <p>برای ساخت کیف پول، فقط نام صاحب حساب را وارد کنید.</p>
+  </div>
+</div>
+{% if ok %}<div class="alert alert-ok">{{ ok }}</div>{% endif %}
+{% if error %}<div class="alert alert-bad">{{ error }}</div>{% endif %}
+<section class="card pad" style="max-width:36rem">
+  <form method="post" action="{% url 'ui-open-wallet' %}">
+    {% csrf_token %}
+    <label class="field" for="owner">نام صاحب حساب
+      <input id="owner" name="owner" required maxlength="120" placeholder="مثلاً مریم حسینی" />
+    </label>
+    <button class="btn btn-primary" type="submit" style="margin-top:16px">ساخت حساب</button>
+  </form>
+</section>
+{% endblock %}

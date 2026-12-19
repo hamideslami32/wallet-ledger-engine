@@ -37,6 +37,9 @@ class WalletRepository(ABC):
         """Load and lock the wallet until the end of the unit of work."""
 
     @abstractmethod
+    def list_all(self) -> list[Wallet]: ...
+
+    @abstractmethod
     def save(self, wallet: Wallet) -> None: ...
 
 
@@ -49,6 +52,10 @@ class TransactionRepository(ABC):
 
     @abstractmethod
     def get_for_update(self, transaction_id: UUID) -> TransactionRecord: ...
+
+    @abstractmethod
+    def list_recent(self, limit: int) -> list[TransactionRecord]:
+        """Newest first."""
 
     @abstractmethod
     def save(self, record: TransactionRecord) -> None:

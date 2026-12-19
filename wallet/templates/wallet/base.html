@@ -1,0 +1,52 @@
+{% load static %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}دفتر کل کیف پول{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'wallet/css/app.css' %}" />
+    <link rel="stylesheet" href="{% static 'wallet/css/ui.css' %}" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="{% url 'ui-home' %}">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7"><path d="M20 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-2M3 7h15a2 2 0 0 1 2 2m-4 1h5v6h-5a3 3 0 0 1 0-6Z"/></svg>
+          </span>
+          دفتر کل کیف پول
+        </a>
+        <nav class="nav" aria-label="ناوبری اصلی">
+          <a class="{% block nav_home %}{% endblock %}" href="{% url 'ui-home' %}">خانه</a>
+          <a class="{% block nav_register %}{% endblock %}" href="{% url 'ui-register' %}">ثبت حساب</a>
+          <a class="{% block nav_panel %}{% endblock %}" href="{% url 'ui-panel' %}">پنل کاربر</a>
+          <a class="{% block nav_manage %}{% endblock %}" href="{% url 'ui-manage' %}">مدیریت</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap page">
+      {% block crumb %}{% endblock %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>دفتر کل کیف پول</span>
+        <span>شارژ، انتقال، صورت‌حساب و حسابرسی</span>
+      </div>
+    </footer>
+    <dialog class="undo" id="undo-dialog">
+      <h2>لغو تراکنش <span class="num" data-undo-id></span></h2>
+      <p>ثبت‌های اصلی باقی می‌مانند و ثبت‌های جبرانی به دفتر کل اضافه می‌شوند.</p>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="back" value="" />
+        <div class="actions">
+          <button class="btn btn-secondary" type="button" data-undo-cancel>انصراف</button>
+          <button class="btn btn-danger" type="submit">لغو تراکنش</button>
+        </div>
+      </form>
+    </dialog>
+    <script src="{% static 'wallet/js/app.js' %}"></script>
+  </body>
+</html>

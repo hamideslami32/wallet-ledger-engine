@@ -83,6 +83,9 @@ class DjangoWalletRepository(WalletRepository):
     def save(self, wallet: Wallet) -> None:
         WalletModel.objects.filter(pk=wallet.id).update(balance=wallet.balance)
 
+    def list_all(self) -> list[Wallet]:
+        return [_wallet_to_domain(row) for row in WalletModel.objects.order_by("created_at")]
+
 
 class DjangoTransactionRepository(TransactionRepository):
     def add(self, record: TransactionRecord) -> None:
@@ -108,6 +111,10 @@ class DjangoTransactionRepository(TransactionRepository):
         except TransactionModel.DoesNotExist:
             raise TransactionNotFound(f"transaction {transaction_id} not found") from None
         return _tx_to_domain(row)
+
+    def list_recent(self, limit: int) -> list[TransactionRecord]:
+        rows = TransactionModel.objects.order_by("-created_at")[:limit]
+        return [_tx_to_domain(row) for row in rows]
 
     def save(self, record: TransactionRecord) -> None:
         TransactionModel.objects.filter(pk=record.id).update(

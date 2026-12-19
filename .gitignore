@@ -2,6 +2,8 @@ __pycache__/
 *.pyc
 db.sqlite3
 .venv/
+.env
+staticfiles/
 .DS_Store
 
 # Personal notes, not part of the submission

@@ -1,0 +1,75 @@
+{% extends "wallet/base.html" %}
+{% block title %}مدیریت{% endblock %}
+{% block nav_manage %}active{% endblock %}
+{% block crumb %}<div class="crumb"><a href="{% url 'ui-home' %}">خانه</a><span>/</span><span>مدیریت</span></div>{% endblock %}
+{% block content %}
+<div class="page-title">
+  <div>
+    <h1>مدیریت</h1>
+    <p>حساب‌ها و تراکنش‌های ثبت‌شده در دفتر کل.</p>
+  </div>
+  <a class="btn btn-secondary" href="{% url 'ui-audit' %}">حسابرسی</a>
+</div>
+{% if ok %}<div class="alert alert-ok">{{ ok }}</div>{% endif %}
+{% if error %}<div class="alert alert-bad">{{ error }}</div>{% endif %}
+<section class="card">
+  <div class="card-head"><h2>حساب‌ها</h2></div>
+  <table class="data">
+    <thead><tr><th>نام</th><th>موجودی</th><th>صورت‌حساب</th></tr></thead>
+    <tbody>
+      {% for w in wallets %}
+      <tr>
+        <td data-label="نام">{{ w.owner }}</td>
+        <td data-label="موجودی" class="num">{{ w.balance }}</td>
+        <td data-label="صورت‌حساب"><a href="{% url 'ui-statement' w.id %}">صورت‌حساب</a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="3" class="empty">هنوز حسابی ساخته نشده است.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+<section class="card">
+  <div class="card-head"><h2>تراکنش‌ها</h2></div>
+  <table class="data">
+    <thead><tr><th>شناسه</th><th>زمان</th><th>نوع</th><th>شرح</th><th>مبلغ</th><th>عامل</th><th>وضعیت</th><th>زمان لغو</th><th>عملیات</th></tr></thead>
+    <tbody>
+      {% for tx in transactions %}
+      <tr>
+        <td data-label="شناسه" class="num"><a href="{% url 'ui-transaction' tx.id %}">{{ tx.short_id }}</a></td>
+        <td data-label="زمان" class="num">{{ tx.created_at|date:"Y-m-d H:i" }}</td>
+        <td data-label="نوع">{{ tx.type }}</td>
+        <td data-label="شرح">{{ tx.who }}</td>
+        <td data-label="مبلغ" class="num">{{ tx.amount }}</td>
+        <td data-label="عامل">{{ tx.actor }}</td>
+        <td data-label="وضعیت"><span class="badge {% if tx.reversed %}badge-reversed{% else %}badge-done{% endif %}">{{ tx.status }}</span></td>
+        <td data-label="زمان لغو" class="num">{% if tx.reversed_at %}{{ tx.reversed_at|date:"Y-m-d H:i" }}{% else %}—{% endif %}</td>
+        <td data-label="عملیات">
+          <div class="actions">
+            <a class="btn btn-secondary" href="{% url 'ui-transaction' tx.id %}">جزئیات</a>
+            {% if tx.reversed %}
+            <a class="btn btn-plain" href="{% url 'ui-audit' %}?transaction={{ tx.id }}">حسابرسی این تراکنش</a>
+            <button class="btn btn-danger" type="button" disabled title="این تراکنش قبلاً لغو شده است.">لغو</button>
+            {% else %}
+            <button class="btn btn-danger" type="button" data-undo="{% url 'ui-undo' tx.id %}" data-id="{{ tx.short_id }}">لغو</button>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="9" class="empty">هنوز تراکنشی ثبت نشده است.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+<section class="card pad">
+  <h2>لغو با شناسه تراکنش</h2>
+  <form method="post" action="{% url 'ui-undo-id' %}" class="split">
+    {% csrf_token %}
+    <label class="field" for="txid">شناسه تراکنش
+      <input class="num" id="txid" name="txid" required placeholder="شناسه کامل تراکنش" dir="ltr" />
+    </label>
+    <button class="btn btn-danger" type="submit" style="align-self:end">لغو</button>
+  </form>
+</section>
+{% endblock %}
