@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<title>گزارش پروژه: هستهٔ پردازش کیف پول اعتباری</title>
+{{HEAD}}</head><body>
+
+<h1>گزارش پروژه: هستهٔ پردازش کیف پول اعتباری</h1>
+<div class="sub">Digital Wallet Ledger Engine</div>
+
+<table class="meta">
+{{STUDENT}}
+<tr><td><b>پروژه:</b> ردیف ۱۷</td><td><b>زبان:</b> Python و Django</td></tr></table>
+
+<h2>۱. هدف</h2>
+<p>هستهٔ یک کیف پول اعتباری با سه کار: <b>شارژ اعتبار</b>، <b>انتقال داخلی میان کاربران</b> و <b>گزارش تراکنش‌ها</b>.
+خواسته‌های صورت پروژه این‌طور پیاده شده‌اند:</p>
+<ul>
+<li><b>الگوی فرمان با سازوکار بازگردانی:</b> هر تراکنش یک شیء فرمان با <code>execute()</code> و <code>undo()</code> است و هر تراکنش با شناسه‌اش قابل لغو است.</li>
+<li><b>تفکیک لایه‌ها:</b> لایهٔ دامنه پایتون خالص است و به Django وابسته نیست.</li>
+<li><b>تاریخچهٔ حسابرسی:</b> هر اجرا، لغو و حتی درخواست ردشده ثبت می‌شود و قابل ویرایش یا حذف نیست.</li>
+</ul>
+
+<h2>۲. الگوی فرمان</h2>
+<table>
+<tr><th>نقش در الگو</th><th>کلاس</th><th>کار</th></tr>
+<tr><td>Command</td><td><code>Command</code></td><td>رابط انتزاعی با <code>execute()</code> و <code>undo()</code></td></tr>
+<tr><td>ConcreteCommand</td><td><code>ChargeCommand</code>، <code>TransferCommand</code></td><td>می‌دانند چطور اجرا و جبران شوند</td></tr>
+<tr><td>Receiver</td><td><code>Wallet</code></td><td>کار واقعی: <code>deposit</code> و <code>withdraw</code></td></tr>
+<tr><td>Invoker</td><td><code>CommandInvoker</code></td><td>اجرا و لغو در یک تراکنش پایگاه داده، ثبت تاریخچه و حسابرسی</td></tr>
+<tr><td>Client</td><td><code>CommandFactory</code></td><td>ساخت فرمان از نوع و داده‌هایش</td></tr>
+</table>
+<p>هر فرمان پس از اجرا به JSON تبدیل و در جدول تراکنش‌ها ذخیره می‌شود. برای لغو، <code>CommandFactory</code> همان فرمان را
+از روی داده‌های ذخیره‌شده دوباره می‌سازد و <code>undo()</code> آن را اجرا می‌کند. به همین دلیل هر تراکنش، نه فقط آخرین،
+و حتی بعد از راه‌اندازی دوبارهٔ سرور قابل لغو است. برای فرمان جدید (مثلاً برداشت) کافی است یک کلاس نوشته و در
+<code>CommandFactory</code> ثبت شود؛ <code>CommandInvoker</code>، دفتر کل و منطق لغو تغییری نمی‌کنند.</p>
+
+<h2>۳. معماری لایه‌ای</h2>
+<table>
+<tr><th>لایه</th><th>مسیر</th><th>مسئولیت</th></tr>
+<tr><td>دامنه</td><td><code>wallet/domain/</code></td><td>قواعد پول: کیف پول، فرمان‌ها، اعتبارسنجی مبلغ</td></tr>
+<tr><td>کاربرد</td><td><code>wallet/application/</code></td><td>اجرا و لغو، و رابط‌های Repository و UnitOfWork</td></tr>
+<tr><td>زیرساخت</td><td><code>wallet/infrastructure/</code></td><td>پیاده‌سازی رابط‌ها با Django ORM</td></tr>
+<tr><td>رابط</td><td><code>wallet/views.py</code></td><td>JSON API</td></tr>
+</table>
+<p>وابستگی‌ها فقط رو به داخل است: لایه‌های دامنه و کاربرد هیچ <code>import django</code> ندارند و پیاده‌سازی واقعی فقط در
+<code>wallet/composition.py</code> به آن‌ها وصل می‌شود (اصل وارونگی وابستگی).</p>
+
+<h2>۴. لغو تراکنش</h2>
+<p>لغو چیزی را حذف نمی‌کند؛ ردیف‌های جبرانی (<code>REVERSAL</code>) به دفتر کل اضافه می‌کند. نمونه:</p>
+<table>
+<tr><th>گام</th><th>عملیات</th><th>Alice</th><th>Bob</th></tr>
+<tr><td>۱</td><td>شارژ ۱۰۰ برای Alice</td><td>100.00</td><td>0.00</td></tr>
+<tr><td>۲</td><td>انتقال ۴۰ از Alice به Bob</td><td>60.00</td><td>40.00</td></tr>
+<tr><td>۳</td><td>لغو انتقال</td><td>100.00</td><td>0.00</td></tr>
+<tr><td>۴</td><td>لغو دوبارهٔ همان انتقال</td><td colspan="2">رد می‌شود (<code>transaction_already_reversed</code>)</td></tr>
+</table>
+<p>قواعد: هر تراکنش فقط یک بار لغو می‌شود؛ موجودی هرگز منفی نمی‌شود، پس لغو شارژی که پولش خرج شده رد می‌شود؛
+لغو یا کامل انجام می‌شود یا هیچ اثری ندارد؛ و نتیجهٔ لغو، موفق یا ردشده، در حسابرسی ثبت می‌شود.</p>
+
+<h2>۵. تاریخچهٔ حسابرسی</h2>
+<p style="text-align:right">رویدادها: <code>WALLET_OPENED</code>، <code>COMMAND_EXECUTED</code>، <code>COMMAND_REJECTED</code>،
+<code>TRANSACTION_REVERSED</code> و <code>REVERSAL_REJECTED</code>، هرکدام با زمان، عامل و جزئیات.
+جدول‌های دفتر کل و حسابرسی فقط‌افزودنی‌اند. وقتی درخواستی رد می‌شود، تغییرات پول برگردانده می‌شود ولی رویداد
+ردشدن در یک تراکنش جدا ثبت می‌شود تا از بین نرود.</p>
+
+<h2>۶. تست</h2>
+<p>۳۲ تست خودکار نوشته شده و همه با موفقیت اجرا می‌شوند (<code>python manage.py test</code>):</p>
+<table>
+<tr><th>فایل</th><th>تعداد</th><th>چه چیزی را می‌سنجد</th></tr>
+<tr><td><code>test_domain.py</code></td><td>۱۵</td><td>اعتبارسنجی مبلغ، کیف پول و فرمان‌ها، بدون پایگاه داده</td></tr>
+<tr><td><code>test_service.py</code></td><td>۱۴</td><td>اجرا و لغو روی پایگاه داده، حسابرسی، صورت‌حساب، فقط‌افزودنی بودن</td></tr>
+<tr><td><code>test_api.py</code></td><td>۳</td><td>جریان کامل API و کدهای خطا</td></tr>
+</table>
+<p>دستور <code>python manage.py demo_scenario</code> هم سناریوی شارژ، انتقال، لغو و لغوهای ردشده را نشان می‌دهد.</p>
+
+<h2>۷. مستندات بیشتر</h2>
+<ul>
+<li><code>docs/run-guide.pdf</code>: راهنمای کوتاه اجرا.</li>
+<li><code>docs/Wallet-Ledger-Engine-Documentation.pdf</code>: نمودارهای کلاس، مستند کامل الگوی فرمان، نمودار توالی و وضعیت لغو، و جدول همهٔ سناریوهای تست.</li>
+<li><code>README.md</code>: ساختار پروژه، API و رفع اشکال.</li>
+</ul>
+
+</body></html>

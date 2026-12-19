@@ -1,11 +1,13 @@
-// Builds docs/Wallet-Ledger-Engine-Documentation.pdf from the Markdown docs.
+// Builds docs/Wallet-Ledger-Engine-Documentation.pdf from the Markdown docs,
+// and the two short documents docs/report.pdf and docs/run-guide.pdf from
+// short/*.html.
 //
 //   cd scripts/build_pdf
 //   npm install
 //   node build.mjs
 //
 // Sources: docs/design.md, docs/undo-scenario.md, docs/test-scenarios.md and the
-// "نحوهٔ اجرا" section of README.md. docs/guide.md is deliberately left out.
+// "نحوهٔ اجرا" section of README.md.
 // Mermaid diagrams are rendered as vector SVG in the page; the sequence diagram
 // gets a landscape page. Uses the installed Google Chrome, or Playwright's
 // Chromium if Chrome is missing (`npx playwright-core install chromium`).
@@ -297,5 +299,41 @@ await page.pdf({
   tagged: true,
   outline: true,
 });
-await browser.close();
 console.log("wrote", OUT_PDF);
+
+// ------------------------------------------------------- short documents
+const shortMeta = [...Object.entries(student)];
+shortMeta.splice(2, 0, ["درس", "اصول طراحی نرم‌افزار"]);
+const shortRows = [];
+for (let i = 0; i < shortMeta.length; i += 2) {
+  const cells = shortMeta.slice(i, i + 2).map(([k, v]) => `<td><b>${esc(k)}:</b> ${esc(String(v))}</td>`);
+  shortRows.push(`<tr>${cells.join("")}</tr>`);
+}
+const shortHead =
+  `<link rel="stylesheet" href="${fontCss}">` +
+  `<link rel="stylesheet" href="${pathToFileURL(join(HERE, "short/style.css")).href}">`;
+
+for (const name of ["report", "run-guide"]) {
+  const src = readFileSync(join(HERE, "short", `${name}.html`), "utf8")
+    .replace("{{HEAD}}", shortHead)
+    .replace("{{STUDENT}}", shortRows.join("\n"));
+  const htmlFile = join(BUILD_DIR, `${name}.html`);
+  writeFileSync(htmlFile, src);
+  await page.goto(pathToFileURL(htmlFile).href);
+  await page.evaluate(() => document.fonts.ready);
+  const out = join(ROOT, "docs", `${name}.pdf`);
+  await page.pdf({
+    path: out,
+    preferCSSPageSize: true,
+    printBackground: true,
+    displayHeaderFooter: true,
+    headerTemplate: "<span></span>",
+    footerTemplate:
+      '<div style="width:100%;text-align:center;font-size:7px;color:#8a94a3;font-family:sans-serif">' +
+      '<span class="pageNumber"></span> / <span class="totalPages"></span></div>',
+    tagged: true,
+  });
+  console.log("wrote", out);
+}
+
+await browser.close();

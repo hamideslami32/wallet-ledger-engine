@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<title>راهنمای اجرای هستهٔ پردازش کیف پول اعتباری</title>
+{{HEAD}}</head><body>
+
+<h1>راهنمای اجرای پروژه</h1>
+<div class="sub">Digital Wallet Ledger Engine</div>
+<p>فقط مراحل ضروری. توضیح کامل در <code>README.md</code> داخل پروژه است.</p>
+
+<h2>پیش‌نیاز</h2>
+<p><b>Python ۳.۱۰ یا بالاتر</b> روی ویندوز، مک یا لینوکس. پایگاه داده لازم نیست؛ SQLite خودکار ساخته می‌شود.
+تنها وابستگی بیرونی Django است. در مک و لینوکس به‌جای <code>python</code> از <code>python3</code> و در ویندوز از <code>py</code> استفاده کنید.</p>
+
+<h2><span class="step">۱</span>باز کردن پروژه</h2>
+<p>فایل <code>wallet_ledger_engine.zip</code> را باز کنید و ترمینال را داخل پوشهٔ <code>wallet_ledger_engine</code> باز کنید.</p>
+
+<h2><span class="step">۲</span>نصب (یک بار)</h2>
+<p>مک و لینوکس:</p>
+<pre>python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate</pre>
+<p>ویندوز (PowerShell):</p>
+<pre>py -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python manage.py migrate</pre>
+<p>اگر PowerShell اجرای اسکریپت را مسدود کرد، این دستور را بزنید و دوباره خط دوم را اجرا کنید:</p>
+<pre>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</pre>
+
+<h2><span class="step">۳</span>تست‌ها</h2>
+<pre>python manage.py test</pre>
+<p>نتیجهٔ مورد انتظار: <code>Ran 32 tests</code> و در پایان <code>OK</code>.</p>
+
+<h2><span class="step">۴</span>دمو</h2>
+<pre>python manage.py demo_scenario</pre>
+<p>شارژ، انتقال، لغو، لغوِ دوبارهٔ ردشده و لغوِ شارژِ خرج‌شده را پشت‌سرهم اجرا می‌کند و موجودی‌ها را چاپ می‌کند.
+در پایان صورت‌حساب و تاریخچهٔ حسابرسی هم چاپ می‌شود.</p>
+
+<h2><span class="step">۵</span>API (اختیاری)</h2>
+<p>ترمینال اول:</p>
+<pre>python manage.py runserver</pre>
+<p>ترمینال دوم (با همان محیط فعال):</p>
+<pre>python scripts/api_demo.py</pre>
+<p>این اسکریپت کیف پول می‌سازد و شارژ، انتقال و لغو را از راه API امتحان می‌کند. مسیرهای API در <code>README.md</code> آمده‌اند.
+باز کردن <code>http://127.0.0.1:8000/</code> در مرورگر خطای ۴۰۴ می‌دهد و طبیعی است، چون پروژه فقط API دارد.</p>
+
+<h2>اگر مشکلی پیش آمد</h2>
+<table>
+<tr><th style="width:42%">پیام</th><th>راه‌حل</th></tr>
+<tr><td><code>No module named 'django'</code></td><td>محیط مجازی فعال نیست یا <code>pip install -r requirements.txt</code> اجرا نشده</td></tr>
+<tr><td><code>no such table: wallet_wallet</code></td><td><code>python manage.py migrate</code> را بزنید</td></tr>
+<tr><td><code>That port is already in use</code></td><td>درگاه دیگری بدهید:<br><code>python manage.py runserver 8080</code><br><code>python scripts/api_demo.py http://127.0.0.1:8080</code></td></tr>
+</table>
+
+</body></html>

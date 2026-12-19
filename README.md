@@ -6,6 +6,8 @@
 تراکنش‌ها با **الگوی فرمان (Command)** مدل شده‌اند و هر تراکنش قابل **لغو (Undo)** است.
 هر عملیات در **دفتر کل (Ledger)** و **تاریخچهٔ حسابرسی (Audit Log)** ثبت می‌شود.
 
+برای شروع: گزارش کوتاه پروژه در `docs/report.pdf` و راهنمای کوتاه اجرا در `docs/run-guide.pdf` است. توضیحات کامل‌تر در `docs/Wallet-Ledger-Engine-Documentation.pdf` آمده است.
+
 ## ساختار پروژه
 
 ```
@@ -36,6 +38,8 @@ wallet_ledger_engine/
 │   ├── api_demo.py               آزمایش خودکار API روی سرور در حال اجرا
 │   └── build_pdf/                ساخت دوبارهٔ PDF مستندات از روی فایل‌های Markdown
 └── docs/
+    ├── report.pdf                گزارش کوتاه پروژه
+    ├── run-guide.pdf             راهنمای کوتاه اجرا
     ├── design.md                 معماری، نمودار کلاس، الگوی فرمان
     ├── undo-scenario.md          سناریوی لغو تراکنش
     ├── test-scenarios.md         سناریوهای تست
@@ -155,7 +159,7 @@ Quit the server with CONTROL-C.
 
 ## ساخت دوبارهٔ PDF مستندات
 
-PDF از روی `docs/design.md`، `docs/undo-scenario.md`، `docs/test-scenarios.md` و بخش «نحوهٔ اجرا» همین فایل ساخته می‌شود و پس از تغییر آن‌ها باید دوباره ساخته شود. نیازمند Node.js و Google Chrome است:
+PDF اصلی از روی `docs/design.md`، `docs/undo-scenario.md`، `docs/test-scenarios.md` و بخش «نحوهٔ اجرا» همین فایل ساخته می‌شود؛ گزارش و راهنمای کوتاه از روی `scripts/build_pdf/short/`. پس از تغییر این فایل‌ها، هر سه PDF را با یک دستور دوباره بسازید. نیازمند Node.js و Google Chrome است:
 
 ```bash
 cd scripts/build_pdf
