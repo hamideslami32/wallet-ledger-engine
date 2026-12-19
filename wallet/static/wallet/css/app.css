@@ -38,6 +38,9 @@
 html, body { min-height: 100%; }
 body {
   margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   font-family: Vazirmatn, Tahoma, sans-serif;
   background: var(--paper);
   color: var(--ink);
@@ -83,7 +86,7 @@ a { color: var(--teal); }
 }
 .nav a.active, .nav a:hover { background: #26425e; color: #fff; }
 
-.page { display: flex; flex-direction: column; gap: 20px; padding: 24px 0 36px; }
+.page { display: flex; flex-direction: column; gap: 20px; padding: 24px 0 36px; flex: 1; }
 .crumb { color: var(--muted); display: flex; gap: 8px; align-items: center; }
 .page-title { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: end; }
 .page-title h1 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.2rem); font-weight: 800; }
@@ -91,3 +94,33 @@ a { color: var(--teal); }
 
 .site-footer { border-top: 1px solid var(--line); background: #edf2f5; color: var(--muted); }
 .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 16px 0; }
+.facts dd { overflow-wrap: anywhere; }
+
+@media (max-width: 767px) {
+  .wrap { width: min(1248px, calc(100% - 24px)); }
+  .site-header .wrap {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding-block: 12px;
+  }
+  .brand { justify-content: center; }
+  .nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+  }
+  .nav a {
+    justify-content: center;
+    padding: 0 4px;
+    font-size: 0.86rem;
+  }
+  .page { padding: 16px 0 24px; gap: 16px; }
+  .page-title { align-items: stretch; }
+  .page-title .btn { width: 100%; }
+  .site-footer .wrap { flex-direction: column; }
+}
+
+@media (max-width: 420px) {
+  .nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

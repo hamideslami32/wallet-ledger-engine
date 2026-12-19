@@ -87,6 +87,7 @@
   background: linear-gradient(to left, #f0f8f7, #dcedeb);
 }
 .hero-copy { padding: 28px 24px; }
+.balance-card .btn { flex-shrink: 0; }
 .hero-copy h1 { margin: 12px 0; font-size: clamp(2rem, 5vw, 3.1rem); font-weight: 800; line-height: 1.3; }
 .hero-copy p { color: var(--muted); line-height: 1.9; max-width: 460px; }
 .pill {
@@ -171,4 +172,14 @@ dialog.undo::backdrop { background: rgba(15, 39, 68, 0.55); }
   table.data td { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); }
   table.data td:first-child { border-top: 0; }
   table.data td::before { content: attr(data-label); color: var(--muted); font-weight: 600; }
+  table.data td.num { direction: rtl; }
+}
+@media (max-width: 767px) {
+  .hero-copy { padding: 20px 16px; }
+  .hero-copy p { max-width: none; }
+  .balance-card .btn { width: 100%; }
+  .card.pad, .card-head { padding-inline: 16px; }
+  .card-head { padding-top: 16px; }
+  table.data tr { margin: 10px 8px; }
+  table.data td { flex-wrap: wrap; }
 }
