@@ -6,8 +6,10 @@ db.sqlite3
 staticfiles/
 .DS_Store
 
-# Personal notes, not part of the submission
 docs/guide.md
+docs/live-code.md
+docs/live-db.md
+docs/live-demo.md
 
 # PDF build
 scripts/build_pdf/node_modules/
@@ -15,5 +17,4 @@ scripts/build_pdf/.build/
 scripts/build_pdf/student.json
 *.zip
 
-# Email draft (personal)
 email.md
