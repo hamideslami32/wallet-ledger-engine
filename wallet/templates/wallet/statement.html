@@ -1,4 +1,5 @@
 {% extends "wallet/base.html" %}
+{% load money %}
 {% block title %}صورت‌حساب {{ st.owner }}{% endblock %}
 {% block nav_panel %}active{% endblock %}
 {% block crumb %}<div class="crumb"><a href="{% url 'ui-home' %}">خانه</a><span>/</span><span>پنل کاربر</span></div>{% endblock %}
@@ -16,7 +17,7 @@
       <h2>ثبت‌های دفتر کل</h2>
       <p>ثبت‌های جبرانی در کنار ثبت‌های اصلی باقی می‌مانند.</p>
     </div>
-    <div class="balance-card" style="padding:8px 16px">موجودی فعلی <strong class="num">{{ st.balance }}</strong></div>
+    <div class="balance-card" style="padding:8px 16px">موجودی فعلی <strong class="num">{{ st.balance|rial }}</strong></div>
   </div>
   <table class="data">
     <thead><tr><th>زمان</th><th>شناسه تراکنش</th><th>نوع</th><th>ثبت</th><th>تغییر</th><th>مانده</th></tr></thead>
@@ -27,8 +28,8 @@
         <td data-label="شناسه تراکنش" class="num"><a href="{% url 'ui-transaction' line.transaction_id %}">{{ line.short_id }}</a></td>
         <td data-label="نوع">{{ line.type }}</td>
         <td data-label="ثبت"><span class="badge {% if line.reversal %}badge-reversal{% else %}badge-posting{% endif %}">{{ line.kind }}</span></td>
-        <td data-label="تغییر" class="num {% if line.delta < 0 %}minus{% else %}plus{% endif %}">{{ line.delta }}</td>
-        <td data-label="مانده" class="num">{{ line.balance_after }}</td>
+        <td data-label="تغییر" class="num {% if line.delta < 0 %}minus{% else %}plus{% endif %}">{{ line.delta|rial_signed }}</td>
+        <td data-label="مانده" class="num">{{ line.balance_after|rial }}</td>
       </tr>
       {% empty %}
       <tr><td colspan="6" class="empty">هنوز ثبتی در دفتر کل این حساب وجود ندارد.</td></tr>

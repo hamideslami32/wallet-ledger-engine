@@ -1,4 +1,5 @@
 {% extends "wallet/base.html" %}
+{% load money %}
 {% block title %}پنل کاربر{% endblock %}
 {% block nav_panel %}active{% endblock %}
 {% block crumb %}<div class="crumb"><a href="{% url 'ui-home' %}">خانه</a><span>/</span><span>پنل کاربر</span></div>{% endblock %}
@@ -19,7 +20,7 @@
     <li>
       <a href="?wallet={{ w.id }}">
         <strong>{{ w.owner }}</strong>
-        <span class="num">{{ w.balance }}</span>
+        <span class="num">{{ w.balance|rial }}</span>
       </a>
     </li>
     {% endfor %}
@@ -40,7 +41,7 @@
     <h2>{{ current.owner }}</h2>
     <p>موجودی کیف پول</p>
   </div>
-  <div class="amount num">{{ current.balance }}</div>
+  <div class="amount num">{{ current.balance|rial }}</div>
   <a class="btn btn-secondary" href="{% url 'ui-statement' current.id %}">صورت‌حساب کامل</a>
 </section>
 <div class="split">
@@ -49,8 +50,8 @@
     <form method="post" action="{% url 'ui-charge' %}">
       {% csrf_token %}
       <input type="hidden" name="wallet" value="{{ current.id }}" />
-      <label class="field" for="charge-amount">مبلغ
-        <input class="num" id="charge-amount" name="amount" required placeholder="100.00" dir="ltr" />
+      <label class="field" for="charge-amount">مبلغ (ریال)
+        <input class="num" id="charge-amount" name="amount" required placeholder="مثلاً 1,000,000" dir="ltr" inputmode="numeric" autocomplete="off" data-money />
       </label>
       <button class="btn btn-primary" type="submit" style="margin-top:16px">شارژ</button>
     </form>
@@ -66,8 +67,8 @@
           {% for w in wallets %}<option value="{{ w.id }}">{{ w.owner }}</option>{% endfor %}
         </select>
       </label>
-      <label class="field" for="transfer-amount" style="margin-top:12px">مبلغ
-        <input class="num" id="transfer-amount" name="amount" required placeholder="40.00" dir="ltr" />
+      <label class="field" for="transfer-amount" style="margin-top:12px">مبلغ (ریال)
+        <input class="num" id="transfer-amount" name="amount" required placeholder="مثلاً 250,000" dir="ltr" inputmode="numeric" autocomplete="off" data-money />
       </label>
       <button class="btn btn-primary" type="submit" style="margin-top:16px">انتقال</button>
     </form>
@@ -86,8 +87,8 @@
         <td data-label="زمان" class="num">{{ line.created_at|date:"Y-m-d H:i" }}</td>
         <td data-label="نوع"><a href="{% url 'ui-transaction' line.transaction_id %}">{{ line.type }}</a></td>
         <td data-label="ثبت"><span class="badge {% if line.reversal %}badge-reversal{% else %}badge-posting{% endif %}">{{ line.kind }}</span></td>
-        <td data-label="تغییر" class="num {% if line.delta < 0 %}minus{% else %}plus{% endif %}">{{ line.delta }}</td>
-        <td data-label="مانده بعد" class="num">{{ line.balance_after }}</td>
+        <td data-label="تغییر" class="num {% if line.delta < 0 %}minus{% else %}plus{% endif %}">{{ line.delta|rial_signed }}</td>
+        <td data-label="مانده بعد" class="num">{{ line.balance_after|rial }}</td>
       </tr>
       {% empty %}
       <tr><td colspan="5" class="empty">هنوز ثبتی در دفتر کل این حساب وجود ندارد.</td></tr>

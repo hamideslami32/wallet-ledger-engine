@@ -1,4 +1,5 @@
 {% extends "wallet/base.html" %}
+{% load money %}
 {% block title %}جزئیات تراکنش{% endblock %}
 {% block nav_manage %}active{% endblock %}
 {% block crumb %}<div class="crumb"><a href="{% url 'ui-home' %}">خانه</a><span>/</span><span>مدیریت</span></div>{% endblock %}
@@ -26,7 +27,7 @@
     <div><dt>نوع</dt><dd>{{ tx.type }}</dd></div>
     <div><dt>وضعیت</dt><dd><span class="badge {% if tx.reversed %}badge-reversed{% else %}badge-done{% endif %}">{{ tx.status }}</span></dd></div>
     <div><dt>عامل</dt><dd>{{ tx.actor }}</dd></div>
-    <div><dt>مبلغ</dt><dd class="num">{{ tx.amount }}</dd></div>
+    <div><dt>مبلغ</dt><dd class="num">{{ tx.amount|rial }}</dd></div>
     <div><dt>زمان ایجاد</dt><dd class="num">{{ tx.created_at|date:"Y-m-d H:i" }}</dd></div>
     <div><dt>زمان لغو</dt><dd class="num">{% if tx.reversed_at %}{{ tx.reversed_at|date:"Y-m-d H:i" }}{% else %}—{% endif %}</dd></div>
   </dl>
@@ -51,7 +52,7 @@
       <tr>
         <td data-label="کیف پول">{{ entry.owner }}</td>
         <td data-label="نوع ثبت"><span class="badge {% if entry.reversal %}badge-reversal{% else %}badge-posting{% endif %}">{{ entry.kind }}</span></td>
-        <td data-label="تغییر" class="num {% if entry.delta < 0 %}minus{% else %}plus{% endif %}">{{ entry.delta }}</td>
+        <td data-label="تغییر" class="num {% if entry.delta < 0 %}minus{% else %}plus{% endif %}">{{ entry.delta|rial_signed }}</td>
         <td data-label="زمان" class="num">{{ entry.created_at|date:"Y-m-d H:i" }}</td>
       </tr>
       {% empty %}

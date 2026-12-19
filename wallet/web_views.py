@@ -7,6 +7,7 @@ from .composition import build_service
 from .domain.exceptions import DomainError
 from .web_present import (
     ACTION_LABELS,
+    clean_amount,
     flash,
     format_details,
     go,
@@ -66,7 +67,7 @@ def charge(request):
     service = build_service()
     try:
         actor = service.get_wallet(wallet_id).owner
-        service.charge(wallet_id, request.POST.get("amount"), actor)
+        service.charge(wallet_id, clean_amount(request.POST.get("amount")), actor)
     except DomainError as exc:
         return go("ui-panel", error=exc, query=f"wallet={wallet_id}")
     return go("ui-panel", ok="charged", query=f"wallet={wallet_id}")
@@ -78,7 +79,9 @@ def transfer(request):
     service = build_service()
     try:
         actor = service.get_wallet(source).owner
-        service.transfer(source, request.POST.get("target"), request.POST.get("amount"), actor)
+        service.transfer(
+            source, request.POST.get("target"), clean_amount(request.POST.get("amount")), actor
+        )
     except DomainError as exc:
         return go("ui-panel", error=exc, query=f"wallet={source}")
     return go("ui-panel", ok="transferred", query=f"wallet={source}")

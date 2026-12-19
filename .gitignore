@@ -8,10 +8,12 @@ staticfiles/
 
 # Personal notes, not part of the submission
 docs/guide.md
-CONVERSATION_HANDOFF.md
 
 # PDF build
 scripts/build_pdf/node_modules/
 scripts/build_pdf/.build/
 scripts/build_pdf/student.json
 *.zip
+
+# Email draft (personal)
+email.md

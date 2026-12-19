@@ -1,58 +1,58 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl"><head><meta charset="utf-8">
-<title>راهنمای اجرای هستهٔ پردازش کیف پول اعتباری</title>
+<html lang="en" dir="ltr"><head><meta charset="utf-8">
+<title>Run guide: Digital Wallet Ledger Engine</title>
 {{HEAD}}</head><body>
 
-<h1>راهنمای اجرای پروژه</h1>
+<h1>Project run guide</h1>
 <div class="sub">Digital Wallet Ledger Engine</div>
-<p>فقط مراحل ضروری. توضیح کامل در <code>README.md</code> داخل پروژه است.</p>
+<p>Only the essential steps. Full notes are in <code>README.md</code> inside the project.</p>
 
-<h2>پیش‌نیاز</h2>
-<p><b>Python ۳.۱۰ یا بالاتر</b> روی ویندوز، مک یا لینوکس. پایگاه داده لازم نیست؛ SQLite خودکار ساخته می‌شود.
-وابستگی‌ها (Django و دو بستهٔ کوچک) با یک دستور نصب می‌شوند. در مک و لینوکس به‌جای <code>python</code> از <code>python3</code> و در ویندوز از <code>py</code> استفاده کنید.</p>
+<h2>Requirements</h2>
+<p><b>Python 3.10 or later</b> on Windows, macOS or Linux. No database install is needed; SQLite is created automatically.
+Dependencies (Django and two small packages) install with one command. On macOS and Linux use <code>python3</code> instead of <code>python</code>, and on Windows use <code>py</code>.</p>
 
-<h2><span class="step">۱</span>باز کردن پروژه</h2>
-<p>فایل <code>wallet_ledger_engine.zip</code> را باز کنید و ترمینال را داخل پوشهٔ <code>wallet_ledger_engine</code> باز کنید.</p>
+<h2><span class="step">1</span>Open the project</h2>
+<p>Unzip <code>wallet_ledger_engine.zip</code> and open a terminal in the <code>wallet_ledger_engine</code> folder.</p>
 
-<h2><span class="step">۲</span>نصب (یک بار)</h2>
-<p>مک و لینوکس:</p>
+<h2><span class="step">2</span>Install (once)</h2>
+<p>macOS and Linux:</p>
 <pre>python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate</pre>
-<p>ویندوز (PowerShell):</p>
+<p>Windows (PowerShell):</p>
 <pre>py -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python manage.py migrate</pre>
-<p>اگر PowerShell اجرای اسکریپت را مسدود کرد، این دستور را بزنید و دوباره خط دوم را اجرا کنید:</p>
+<p>If PowerShell blocks the script, run this command and then run the second line again:</p>
 <pre>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</pre>
 
-<h2><span class="step">۳</span>تست‌ها</h2>
+<h2><span class="step">3</span>Tests</h2>
 <pre>python manage.py test</pre>
-<p>نتیجهٔ مورد انتظار: <code>Ran 37 tests</code> و در پایان <code>OK</code>.</p>
+<p>Expected result: <code>Ran 37 tests</code> and <code>OK</code> at the end.</p>
 
-<h2><span class="step">۴</span>دمو</h2>
+<h2><span class="step">4</span>Demo</h2>
 <pre>python manage.py demo_scenario</pre>
-<p>شارژ، انتقال، لغو، لغوِ دوبارهٔ ردشده و لغوِ شارژِ خرج‌شده را پشت‌سرهم اجرا می‌کند و موجودی‌ها را چاپ می‌کند.
-در پایان صورت‌حساب و تاریخچهٔ حسابرسی هم چاپ می‌شود.</p>
+<p>This runs charge, transfer, undo, a rejected second undo, and undo of a spent charge, and prints the balances.
+At the end it also prints the statement and the audit history.</p>
 
-<h2><span class="step">۵</span>رابط وب و API</h2>
-<p>ترمینال اول:</p>
+<h2><span class="step">5</span>Web UI and API</h2>
+<p>First terminal:</p>
 <pre>python manage.py runserver</pre>
-<p>ترمینال دوم (با همان محیط فعال):</p>
+<p>Second terminal (with the same environment active):</p>
 <pre>python scripts/api_demo.py</pre>
-<p>این اسکریپت کیف پول می‌سازد و شارژ، انتقال و لغو را از راه API امتحان می‌کند. مسیرهای API در <code>README.md</code> آمده‌اند.</p>
-<p>رابط وب: در مرورگر <code>http://127.0.0.1:8000/</code> را باز کنید. «ثبت حساب» حساب می‌سازد، «پنل کاربر» شارژ و انتقال
-و صورت‌حساب دارد و «مدیریت» همهٔ تراکنش‌ها، دکمهٔ لغو و تاریخچهٔ حسابرسی را نشان می‌دهد.
-بدون نصب هم می‌توانید نسخهٔ زنده را ببینید: <code>https://software.hamid-eslami.ir</code></p>
+<p>This script creates wallets and tries charge, transfer and undo through the API. API routes are listed in <code>README.md</code>.</p>
+<p>Web UI: open <code>http://127.0.0.1:8000/</code> in the browser. Register creates an account, User panel has charge, transfer
+and statement, and Manage shows all transactions, the undo button and the audit history.
+You can also open the live site without installing: <code>https://software.hamid-eslami.ir</code></p>
 
-<h2>اگر مشکلی پیش آمد</h2>
+<h2>If something goes wrong</h2>
 <table>
-<tr><th style="width:42%">پیام</th><th>راه‌حل</th></tr>
-<tr><td><code>No module named 'django'</code></td><td>محیط مجازی فعال نیست یا <code>pip install -r requirements.txt</code> اجرا نشده</td></tr>
-<tr><td><code>no such table: wallet_wallet</code></td><td><code>python manage.py migrate</code> را بزنید</td></tr>
-<tr><td><code>That port is already in use</code></td><td>درگاه دیگری بدهید:<br><code>python manage.py runserver 8080</code><br><code>python scripts/api_demo.py http://127.0.0.1:8080</code></td></tr>
+<tr><th style="width:42%">Message</th><th>Fix</th></tr>
+<tr><td><code>No module named 'django'</code></td><td>The virtual environment is not active, or <code>pip install -r requirements.txt</code> was not run</td></tr>
+<tr><td><code>no such table: wallet_wallet</code></td><td>Run <code>python manage.py migrate</code></td></tr>
+<tr><td><code>That port is already in use</code></td><td>Use another port:<br><code>python manage.py runserver 8080</code><br><code>python scripts/api_demo.py http://127.0.0.1:8080</code></td></tr>
 </table>
 
 </body></html>

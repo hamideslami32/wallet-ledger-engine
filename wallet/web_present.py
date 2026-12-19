@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from decimal import Decimal, InvalidOperation
+
 from django.shortcuts import redirect
 from django.urls import reverse
 
@@ -20,7 +22,7 @@ MESSAGES = {
     "undone": "تراکنش لغو شد.",
 }
 ERRORS = {
-    "invalid_amount": "مبلغ نامعتبر است. مبلغ باید مثبت و حداکثر با دو رقم اعشار باشد.",
+    "invalid_amount": "مبلغ نامعتبر است. مبلغ را به ریال و به‌صورت عدد مثبت وارد کنید.",
     "invalid_payload": "اطلاعات فرم کامل یا درست نیست.",
     "insufficient_funds": "موجودی کافی نیست.",
     "same_wallet_transfer": "مبدأ و مقصد یکی هستند.",
@@ -61,6 +63,30 @@ def go(name, ok=None, error=None, query="", args=None):
     if parts:
         url += "?" + "&".join(parts)
     return redirect(url)
+
+
+CURRENCY = "ریال"
+_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+
+
+def clean_amount(raw):
+    """Form input to a plain number string: Persian digits and separators are allowed."""
+    if raw is None:
+        return None
+    return str(raw).translate(_DIGITS).replace(",", "").replace("٬", "").replace("،", "").strip()
+
+
+def rial(value, signed=False):
+    """1250000 -> '1,250,000 ریال'; decimals are shown only when present."""
+    if value is None or value == "":
+        return "—"
+    try:
+        amount = Decimal(str(value))
+    except InvalidOperation:
+        return str(value)
+    text = f"{abs(amount):,.0f}" if amount == amount.to_integral_value() else f"{abs(amount):,.2f}"
+    sign = "-" if amount < 0 else ("+" if signed and amount > 0 else "")
+    return f"{sign}{text} {CURRENCY}"
 
 
 def owners_map(wallets):
@@ -111,7 +137,7 @@ def format_details(details, owners):
     for key in ("wallet_id", "source_id", "target_id", "amount"):
         if key in payload:
             raw = payload[key]
-            shown = _owner_or_id(raw, owners) if key != "amount" else raw
+            shown = _owner_or_id(raw, owners) if key != "amount" else rial(raw)
             parts.append(f"{DETAIL_KEYS[key]}: {shown}")
     for key in ("owner", "wallet_id", "error", "message", "requested_transaction_id"):
         if key in details and key not in payload:
@@ -160,9 +186,9 @@ def payload_rows(record, owners):
     rows = []
     if record.type == "CHARGE":
         rows.append(("حساب", owners.get(payload.get("wallet_id"), payload.get("wallet_id"))))
-        rows.append(("مبلغ", payload.get("amount")))
+        rows.append(("مبلغ", rial(payload.get("amount"))))
     elif record.type == "TRANSFER":
         rows.append(("مبدأ", owners.get(payload.get("source_id"), payload.get("source_id"))))
         rows.append(("مقصد", owners.get(payload.get("target_id"), payload.get("target_id"))))
-        rows.append(("مبلغ", payload.get("amount")))
+        rows.append(("مبلغ", rial(payload.get("amount"))))
     return rows

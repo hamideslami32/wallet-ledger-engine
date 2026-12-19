@@ -17,17 +17,19 @@ class TestWebUi(TestCase):
     def test_charge_transfer_undo_through_forms(self):
         alice, bob = self.open_wallet("alice"), self.open_wallet("bob")
 
-        res = self.client.post("/app/charge/", {"wallet": alice, "amount": "100.00"})
+        res = self.client.post("/app/charge/", {"wallet": alice, "amount": "1,000,000"})
         self.assertIn("ok=charged", res["Location"])
-        res = self.client.post("/app/transfer/", {"source": alice, "target": bob, "amount": "40"})
+        res = self.client.post(
+            "/app/transfer/", {"source": alice, "target": bob, "amount": "۴۰۰,۰۰۰"}
+        )
         self.assertIn("ok=transferred", res["Location"])
-        self.assertContains(self.client.get(f"/app/panel/?wallet={alice}"), "60.00")
+        self.assertContains(self.client.get(f"/app/panel/?wallet={alice}"), "600,000 ریال")
 
         manage = self.client.get("/app/manage/").content.decode()
         newest = re.search(r"/app/transactions/([0-9a-f-]{36})/undo/", manage).group(1)
         res = self.client.post(f"/app/transactions/{newest}/undo/")
         self.assertIn("ok=undone", res["Location"])
-        self.assertContains(self.client.get(f"/app/panel/?wallet={alice}"), "100.00")
+        self.assertContains(self.client.get(f"/app/panel/?wallet={alice}"), "1,000,000 ریال")
 
         res = self.client.post(f"/app/transactions/{newest}/undo/")
         self.assertIn("error=transaction_already_reversed", res["Location"])
