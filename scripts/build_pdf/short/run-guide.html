@@ -9,7 +9,7 @@
 
 <h2>پیش‌نیاز</h2>
 <p><b>Python ۳.۱۰ یا بالاتر</b> روی ویندوز، مک یا لینوکس. پایگاه داده لازم نیست؛ SQLite خودکار ساخته می‌شود.
-تنها وابستگی بیرونی Django است. در مک و لینوکس به‌جای <code>python</code> از <code>python3</code> و در ویندوز از <code>py</code> استفاده کنید.</p>
+وابستگی‌ها (Django و دو بستهٔ کوچک) با یک دستور نصب می‌شوند. در مک و لینوکس به‌جای <code>python</code> از <code>python3</code> و در ویندوز از <code>py</code> استفاده کنید.</p>
 
 <h2><span class="step">۱</span>باز کردن پروژه</h2>
 <p>فایل <code>wallet_ledger_engine.zip</code> را باز کنید و ترمینال را داخل پوشهٔ <code>wallet_ledger_engine</code> باز کنید.</p>
@@ -30,20 +30,22 @@ python manage.py migrate</pre>
 
 <h2><span class="step">۳</span>تست‌ها</h2>
 <pre>python manage.py test</pre>
-<p>نتیجهٔ مورد انتظار: <code>Ran 32 tests</code> و در پایان <code>OK</code>.</p>
+<p>نتیجهٔ مورد انتظار: <code>Ran 37 tests</code> و در پایان <code>OK</code>.</p>
 
 <h2><span class="step">۴</span>دمو</h2>
 <pre>python manage.py demo_scenario</pre>
 <p>شارژ، انتقال، لغو، لغوِ دوبارهٔ ردشده و لغوِ شارژِ خرج‌شده را پشت‌سرهم اجرا می‌کند و موجودی‌ها را چاپ می‌کند.
 در پایان صورت‌حساب و تاریخچهٔ حسابرسی هم چاپ می‌شود.</p>
 
-<h2><span class="step">۵</span>API (اختیاری)</h2>
+<h2><span class="step">۵</span>رابط وب و API</h2>
 <p>ترمینال اول:</p>
 <pre>python manage.py runserver</pre>
 <p>ترمینال دوم (با همان محیط فعال):</p>
 <pre>python scripts/api_demo.py</pre>
-<p>این اسکریپت کیف پول می‌سازد و شارژ، انتقال و لغو را از راه API امتحان می‌کند. مسیرهای API در <code>README.md</code> آمده‌اند.
-باز کردن <code>http://127.0.0.1:8000/</code> در مرورگر خطای ۴۰۴ می‌دهد و طبیعی است، چون پروژه فقط API دارد.</p>
+<p>این اسکریپت کیف پول می‌سازد و شارژ، انتقال و لغو را از راه API امتحان می‌کند. مسیرهای API در <code>README.md</code> آمده‌اند.</p>
+<p>رابط وب: در مرورگر <code>http://127.0.0.1:8000/</code> را باز کنید. «ثبت حساب» حساب می‌سازد، «پنل کاربر» شارژ و انتقال
+و صورت‌حساب دارد و «مدیریت» همهٔ تراکنش‌ها، دکمهٔ لغو و تاریخچهٔ حسابرسی را نشان می‌دهد.
+بدون نصب هم می‌توانید نسخهٔ زنده را ببینید: <code>https://software.hamid-eslami.ir</code></p>
 
 <h2>اگر مشکلی پیش آمد</h2>
 <table>

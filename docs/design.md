@@ -17,7 +17,7 @@
 | دامنه (Domain) | `wallet/domain/` | قواعد کسب‌وکار: `Wallet`، فرمان‌ها، اعتبارسنجی مبلغ، استثناها | هیچ چیز (Python خالص) |
 | کاربرد (Application) | `wallet/application/` | `CommandInvoker`، `CommandFactory`، `WalletService`، رابط‌های Repository و UnitOfWork | فقط دامنه |
 | زیرساخت (Infrastructure) | `wallet/infrastructure/` | مدل‌های ORM، پیاده‌سازی Repository و UnitOfWork | دامنه، کاربرد، Django |
-| رابط (Interface) | `wallet/views.py`، `wallet/urls.py` | JSON API، تبدیل استثنای دامنه به کد HTTP | کاربرد، Django |
+| رابط (Interface) | `wallet/views.py`، `wallet/web_views.py`، `wallet/urls.py` | JSON API و صفحه‌های وب؛ هر دو فقط `WalletService` را صدا می‌زنند و استثنای دامنه را به کد HTTP یا پیام فارسی تبدیل می‌کنند | کاربرد، Django |
 | ریشهٔ ترکیب | `wallet/composition.py` | تنها جایی که پیاده‌سازی‌های واقعی انتخاب می‌شوند | همهٔ لایه‌ها |
 
 **قاعدهٔ وابستگی:** وابستگی‌ها فقط به سمت داخل (دامنه) است. دو پوشهٔ `domain` و `application` هیچ `import django` ندارند،
@@ -243,7 +243,7 @@ AuditRepository <|.. DjangoAuditRepository
 
 1. در `domain/commands.py` کلاس `WithdrawCommand(Command)` را با `TYPE = "WITHDRAW"` بنویسید (`execute`، `undo`، `to_payload`، `wallet_ids_from_payload`، `from_payload`).
 2. آن را در `CommandFactory.REGISTRY` ثبت کنید.
-3. یک متد در `WalletService` و یک مسیر در `views.py` اضافه کنید.
+3. یک متد در `WalletService` و یک مسیر در `views.py` (و در صورت نیاز یک فرم در `web_views.py`) اضافه کنید.
 
 هیچ تغییری در `CommandInvoker`، دفتر کل، حسابرسی یا منطق لغو لازم نیست.
 

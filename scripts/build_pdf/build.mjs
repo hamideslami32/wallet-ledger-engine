@@ -304,6 +304,7 @@ console.log("wrote", OUT_PDF);
 // ------------------------------------------------------- short documents
 const shortMeta = [...Object.entries(student)];
 shortMeta.splice(2, 0, ["درس", "اصول طراحی نرم‌افزار"]);
+shortMeta.push(["پروژه", "ردیف ۱۷، Python و Django"]);
 const shortRows = [];
 for (let i = 0; i < shortMeta.length; i += 2) {
   const cells = shortMeta.slice(i, i + 2).map(([k, v]) => `<td><b>${esc(k)}:</b> ${esc(String(v))}</td>`);

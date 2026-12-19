@@ -8,7 +8,7 @@
 
 <table class="meta">
 {{STUDENT}}
-<tr><td><b>پروژه:</b> ردیف ۱۷</td><td><b>زبان:</b> Python و Django</td></tr></table>
+<tr><td colspan="2"><b>نسخهٔ زنده:</b> <code>https://software.hamid-eslami.ir</code></td></tr></table>
 
 <h2>۱. هدف</h2>
 <p>هستهٔ یک کیف پول اعتباری با سه کار: <b>شارژ اعتبار</b>، <b>انتقال داخلی میان کاربران</b> و <b>گزارش تراکنش‌ها</b>.
@@ -39,7 +39,7 @@
 <tr><td>دامنه</td><td><code>wallet/domain/</code></td><td>قواعد پول: کیف پول، فرمان‌ها، اعتبارسنجی مبلغ</td></tr>
 <tr><td>کاربرد</td><td><code>wallet/application/</code></td><td>اجرا و لغو، و رابط‌های Repository و UnitOfWork</td></tr>
 <tr><td>زیرساخت</td><td><code>wallet/infrastructure/</code></td><td>پیاده‌سازی رابط‌ها با Django ORM</td></tr>
-<tr><td>رابط</td><td><code>wallet/views.py</code></td><td>JSON API</td></tr>
+<tr><td>رابط</td><td><code>views.py</code>، <code>web_views.py</code></td><td>JSON API و صفحه‌های وب، هر دو روی <code>WalletService</code></td></tr>
 </table>
 <p>وابستگی‌ها فقط رو به داخل است: لایه‌های دامنه و کاربرد هیچ <code>import django</code> ندارند و پیاده‌سازی واقعی فقط در
 <code>wallet/composition.py</code> به آن‌ها وصل می‌شود (اصل وارونگی وابستگی).</p>
@@ -63,18 +63,21 @@
 ردشدن در یک تراکنش جدا ثبت می‌شود تا از بین نرود.</p>
 
 <h2>۶. تست</h2>
-<p>۳۲ تست خودکار نوشته شده و همه با موفقیت اجرا می‌شوند (<code>python manage.py test</code>):</p>
+<p>۳۷ تست خودکار نوشته شده و همه با موفقیت اجرا می‌شوند (<code>python manage.py test</code>):</p>
 <table>
 <tr><th>فایل</th><th>تعداد</th><th>چه چیزی را می‌سنجد</th></tr>
 <tr><td><code>test_domain.py</code></td><td>۱۵</td><td>اعتبارسنجی مبلغ، کیف پول و فرمان‌ها، بدون پایگاه داده</td></tr>
 <tr><td><code>test_service.py</code></td><td>۱۴</td><td>اجرا و لغو روی پایگاه داده، حسابرسی، صورت‌حساب، فقط‌افزودنی بودن</td></tr>
 <tr><td><code>test_api.py</code></td><td>۳</td><td>جریان کامل API و کدهای خطا</td></tr>
+<tr><td><code>test_ui.py</code></td><td>۵</td><td>فرم‌های رابط وب، پیام‌های خطا و محافظت CSRF</td></tr>
 </table>
-<p>دستور <code>python manage.py demo_scenario</code> هم سناریوی شارژ، انتقال، لغو و لغوهای ردشده را نشان می‌دهد.</p>
+<p>دستور <code>python manage.py demo_scenario</code> هم سناریوی شارژ، انتقال، لغو و لغوهای ردشده را نشان می‌دهد.
+همین کارها را می‌توان در رابط وب، محلی یا در نسخهٔ زنده، با فرم انجام داد و نتیجه را در صفحهٔ «حسابرسی» دید.</p>
 
 <h2>۷. مستندات بیشتر</h2>
 <ul>
 <li><code>docs/run-guide.pdf</code>: راهنمای کوتاه اجرا.</li>
+<li><code>https://software.hamid-eslami.ir</code>: نسخهٔ زندهٔ رابط وب برای امتحان شارژ، انتقال، لغو و حسابرسی.</li>
 <li><code>docs/Wallet-Ledger-Engine-Documentation.pdf</code>: نمودارهای کلاس، مستند کامل الگوی فرمان، نمودار توالی و وضعیت لغو، و جدول همهٔ سناریوهای تست.</li>
 <li><code>README.md</code>: ساختار پروژه، API و رفع اشکال.</li>
 </ul>

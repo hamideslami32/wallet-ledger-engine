@@ -1,12 +1,13 @@
 # سناریوهای تست
 
-اجرا: `python manage.py test` (۳۲ تست، همگی موفق).
+اجرا: `python manage.py test` (۳۷ تست، همگی موفق).
 
 | فایل | نوع | وابسته به پایگاه داده |
 |---|---|---|
 | `wallet/tests/test_domain.py` | واحد (دامنه) | خیر |
 | `wallet/tests/test_service.py` | یکپارچگی (کاربرد + ORM) | بله |
 | `wallet/tests/test_api.py` | سرتاسری (HTTP) | بله |
+| `wallet/tests/test_ui.py` | سرتاسری (صفحه‌های وب) | بله |
 
 ## الف) تست‌های دامنه (`test_domain.py`)
 
@@ -54,6 +55,16 @@
 | T30 | جریان کامل: ساخت کیف پول، شارژ، انتقال، لغو، صورت‌حساب، جزئیات تراکنش، حسابرسی | کدهای 201/200؛ موجودی‌ها پس از لغو `100.00` و `0.00`؛ مانده‌های صورت‌حساب `100.00`، `60.00`، `100.00`؛ ۴ ورودی دفتر کل؛ رویدادهای حسابرسی با عامل‌های `tester` و `admin` | `TestApi.test_full_flow_charge_transfer_undo_statement` |
 | T31 | کدهای خطا | مبلغ منفی یا ناقص ← 400؛ انتقال به خود ← 400؛ کیف پول یا تراکنش ناموجود ← 404؛ موجودی ناکافی ← 409؛ لغو تکراری ← 409 | `TestApi.test_error_statuses` |
 | T32 | بدنهٔ JSON خراب | 400 با خطای `invalid_payload` | `TestApi.test_invalid_json_is_400` |
+
+## ب۲) تست‌های رابط وب (`test_ui.py`)
+
+| # | سناریو | نتیجهٔ مورد انتظار | نام تست |
+|---|---|---|---|
+| T33 | باز شدن صفحه‌ها | خانه، ثبت حساب، پنل، مدیریت و حسابرسی با کد 200 | `TestWebUi.test_pages_load` |
+| T34 | جریان کامل با فرم‌ها | شارژ ۱۰۰ و انتقال ۴۰ ← مانده `60.00`؛ لغو از صفحهٔ مدیریت ← مانده `100.00`؛ لغو دوباره ← خطای `transaction_already_reversed` | `TestWebUi.test_charge_transfer_undo_through_forms` |
+| T35 | درخواست‌های ردشده | موجودی ناکافی، مبلغ منفی و نام خالی ← بازگشت به صفحه با پیام خطای فارسی | `TestWebUi.test_rejected_requests_show_a_message` |
+| T36 | پیام جعلی در نشانی | کد خطای ناشناخته در نشانی نمایش داده نمی‌شود؛ پیام عمومی نشان داده می‌شود | `TestWebUi.test_unknown_error_code_is_not_echoed` |
+| T37 | محافظت CSRF | ارسال فرم بدون توکن ← 403 | `TestWebUi.test_forms_require_csrf_token` |
 
 ## ت) نکات دربارهٔ پوشش
 

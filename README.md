@@ -8,6 +8,8 @@
 
 برای شروع: گزارش کوتاه پروژه در `docs/report.pdf` و راهنمای کوتاه اجرا در `docs/run-guide.pdf` است. توضیحات کامل‌تر در `docs/Wallet-Ledger-Engine-Documentation.pdf` آمده است.
 
+نسخهٔ زندهٔ رابط وب: **https://software.hamid-eslami.ir** (دمو بدون ورود؛ همان کد همین پروژه).
+
 ## ساختار پروژه
 
 ```
@@ -32,8 +34,12 @@ wallet_ledger_engine/
 │   │   └── repositories.py
 │   ├── composition.py            اتصال پیاده‌سازی‌ها (Composition Root)
 │   ├── views.py / urls.py        لایهٔ رابط (JSON API)
+│   ├── web_views.py              لایهٔ رابط (صفحه‌های وب، روی همان WalletService)
+│   ├── web_present.py            برچسب‌ها و پیام‌های فارسی صفحه‌های وب
+│   ├── templates/ ، static/      قالب‌های HTML، CSS و فونت
 │   ├── management/commands/demo_scenario.py
-│   └── tests/                    ۳۲ تست
+│   └── tests/                    ۳۷ تست
+├── deploy/                       فایل‌های nginx و systemd نسخهٔ زنده
 ├── scripts/
 │   ├── api_demo.py               آزمایش خودکار API روی سرور در حال اجرا
 │   └── build_pdf/                ساخت دوبارهٔ PDF مستندات از روی فایل‌های Markdown
@@ -53,7 +59,7 @@ wallet_ledger_engine/
 - **Python ۳.۱۰ یا بالاتر** (روی ۳.۱۲ و ۳.۱۳ آزمایش شده). بررسی نسخه: `python --version` (در ویندوز `py --version`).
 - **pip** (همراه Python نصب می‌شود).
 - نصب پایگاه داده لازم نیست؛ SQLite به‌صورت خودکار و در فایل `db.sqlite3` ساخته می‌شود.
-- وابستگی‌ها **Django** و برای اجرای سرور واقعی **gunicorn** هستند (`requirements.txt`).
+- وابستگی‌ها در `requirements.txt` آمده‌اند: **Django**، **whitenoise** (فایل‌های CSS و فونت) و **gunicorn** (فقط برای سرور واقعی).
 
 ### گام ۱ — ساخت محیط مجازی و نصب وابستگی‌ها
 
@@ -96,12 +102,12 @@ python manage.py test
 خروجی درست:
 
 ```
-Found 32 test(s).
+Found 37 test(s).
 Creating test database for alias 'default'...
 System check identified no issues (0 silenced).
-................................
+.....................................
 ----------------------------------------------------------------------
-Ran 32 tests in 0.1s
+Ran 37 tests in 0.2s
 
 OK
 ```
@@ -127,7 +133,7 @@ python manage.py demo_scenario
 
 (در ادامهٔ خروجی، صورت‌حساب Alice و تاریخچهٔ حسابرسی تراکنش لغوشده هم چاپ می‌شود.)
 
-### گام ۵ — اجرای سرور API
+### گام ۵ — اجرای سرور (رابط وب و API)
 
 ```bash
 python manage.py runserver
@@ -140,7 +146,7 @@ Starting development server at http://127.0.0.1:8000/
 Quit the server with CONTROL-C.
 ```
 
-- باز کردن `http://127.0.0.1:8000/` صفحهٔ دمو را نشان می‌دهد. مسیرهای API در بخش بعد آمده است.
+- باز کردن `http://127.0.0.1:8000/` رابط وب را نشان می‌دهد: «ثبت حساب»، «پنل کاربر» (شارژ، انتقال، صورت‌حساب) و «مدیریت» (همهٔ تراکنش‌ها، لغو، حسابرسی). مسیرهای API در بخش بعد آمده است.
 - برای تغییر درگاه: `python manage.py runserver 8080`.
 - برای آزمایش خودکار API روی همهٔ سیستم‌ها، در ترمینال دوم `python scripts/api_demo.py` را بزنید (کیف پول می‌سازد، شارژ و انتقال و لغو را امتحان می‌کند و گزارش‌ها را چاپ می‌کند).
 - برای توقف سرور: `Ctrl + C`.

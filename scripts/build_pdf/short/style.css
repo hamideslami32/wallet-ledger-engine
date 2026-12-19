@@ -22,7 +22,7 @@ pre {
   border-right: 3px solid #1f3a5f; padding: 2.5mm 3.5mm; margin: 2mm 0;
   text-align: left; white-space: pre-wrap; break-inside: avoid;
 }
-table { border-collapse: collapse; width: 100%; margin: 2mm 0; font-size: 9pt; break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 2mm 0; font-size: 9pt; line-height: 1.5; break-inside: avoid; }
 th, td { border: 1px solid #d3dae4; padding: 1.2mm 2.2mm; text-align: right; vertical-align: top; }
 th { background: #e8eef6; }
 .note { border-right: 3px solid #d29922; background: #fff8e6; padding: 2mm 3.5mm; margin: 3mm 0;

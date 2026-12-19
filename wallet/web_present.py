@@ -44,7 +44,8 @@ DETAIL_KEYS = {
 def flash(request):
     return {
         "ok": MESSAGES.get(request.GET.get("ok", "")),
-        "error": ERRORS.get(request.GET.get("error", ""), request.GET.get("error")),
+        # Only known codes are shown, so a link cannot put arbitrary text on the page.
+        "error": ERRORS.get(code, "درخواست انجام نشد.") if (code := request.GET.get("error")) else None,
     }
 
 
