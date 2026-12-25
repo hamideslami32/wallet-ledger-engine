@@ -1,69 +1,78 @@
-# Digital Wallet Ledger Engine
+# Digital Wallet Ledger Engine — هستهٔ پردازش کیف پول اعتباری
 
-Software Design Principles course project (item 17), implemented in **Python / Django**.
+پروژهٔ درس **اصول طراحی نرم‌افزار** (ردیف ۱۷) — پیاده‌سازی با **Python / Django**.
 
-This is the core of a credit wallet with three operations: **charge credit**, **internal transfer between users**, and **transaction reports**.
-Transactions are modelled with the **Command** pattern, and every transaction can be **undone**.
-Every operation is recorded in the **ledger** and the **audit log**.
+هستهٔ یک کیف پول اعتباری با سه قابلیت: **شارژ اعتبار**، **انتقال داخلی بین کاربران** و **گزارش تراکنش‌ها**.
+تراکنش‌ها با **الگوی فرمان (Command)** مدل شده‌اند و هر تراکنش قابل **لغو (Undo)** است.
+هر عملیات در **دفتر کل (Ledger)** و **تاریخچهٔ حسابرسی (Audit Log)** ثبت می‌شود.
 
-To start: the short project report is `docs/report.pdf` (Persian) and the short run guide is `docs/run-guide.pdf`. Fuller documentation is in `docs/Wallet-Ledger-Engine-Documentation.pdf`.
+برای شروع: گزارش کوتاه پروژه در `docs/report.pdf` و راهنمای کوتاه اجرا در `docs/run-guide.pdf` است. توضیحات کامل‌تر در `docs/Wallet-Ledger-Engine-Documentation.pdf` آمده است.
 
-Live web UI: **https://software.hamid-eslami.ir** (no login; the same code as this repository). The pages are in Persian.
+نسخهٔ زندهٔ رابط وب: **https://software.hamid-eslami.ir** (دمو بدون ورود؛ همان کد همین پروژه).
 
-## Project layout
+## ساختار پروژه
 
 ```
 wallet_ledger_engine/
 ├── manage.py
-├── config/                       Django settings
+├── config/                       تنظیمات Django
 ├── wallet/
-│   ├── domain/                   Domain layer (pure Python, no Django)
-│   │   ├── entities.py           Wallet, TransactionRecord
-│   │   ├── commands.py           Command, ChargeCommand, TransferCommand
-│   │   ├── value_objects.py      to_amount, LedgerEntry
+│   ├── domain/                   لایهٔ دامنه (Python خالص، بدون Django)
+│   │   ├── entities.py           Wallet، TransactionRecord
+│   │   ├── commands.py           Command، ChargeCommand، TransferCommand
+│   │   ├── value_objects.py      to_amount، LedgerEntry
 │   │   └── exceptions.py
-│   ├── application/              Application layer
-│   │   ├── invoker.py            CommandInvoker (execute, undo, history, audit)
+│   ├── application/              لایهٔ کاربرد
+│   │   ├── invoker.py            CommandInvoker (اجرا، لغو، تاریخچه، حسابرسی)
 │   │   ├── command_factory.py    CommandFactory
-│   │   ├── services.py           WalletService (simple facade for the interface layer)
-│   │   ├── ports.py              Repository and UnitOfWork interfaces
-│   │   ├── audit.py              Audit event types (AuditAction)
+│   │   ├── services.py           WalletService (نمای ساده برای لایهٔ رابط)
+│   │   ├── ports.py              رابط‌های Repository و UnitOfWork
+│   │   ├── audit.py              انواع رویدادهای حسابرسی (AuditAction)
 │   │   └── dto.py
-│   ├── infrastructure/           Django ORM implementations
-│   │   ├── orm_models.py         Database models (ledger and audit are append-only)
+│   ├── infrastructure/           پیاده‌سازی با Django ORM (PostgreSQL)
+│   │   ├── orm_models.py         مدل‌های پایگاه داده (دفتر کل و حسابرسی فقط-افزودنی)
 │   │   └── repositories.py
-│   ├── composition.py            Wires the implementations (composition root)
-│   ├── views.py / urls.py        Interface layer (JSON API)
-│   ├── web_views.py              Interface layer (web pages, on the same WalletService)
-│   ├── web_present.py            Persian labels and messages for the web pages
-│   ├── templates/ , static/      HTML templates, CSS and fonts
+│   ├── composition.py            اتصال پیاده‌سازی‌ها (Composition Root)
+│   ├── views.py / urls.py        لایهٔ رابط (JSON API)
+│   ├── web_views.py              لایهٔ رابط (صفحه‌های وب، روی همان WalletService)
+│   ├── web_present.py            برچسب‌ها و پیام‌های فارسی صفحه‌های وب
+│   ├── templates/ ، static/      قالب‌های HTML، CSS و فونت
 │   ├── management/commands/demo_scenario.py
-│   └── tests/                    37 tests
-├── deploy/                       nginx and systemd files for the live site
+│   └── tests/                    ۳۸ تست
+├── deploy/                       فایل‌های nginx و systemd نسخهٔ زنده
 ├── scripts/
-│   ├── api_demo.py               Automatic API check against a running server
-│   └── build_pdf/                Rebuild the documentation PDFs from the Markdown files
+│   ├── api_demo.py               آزمایش خودکار API روی سرور در حال اجرا
+│   └── build_pdf/                ساخت دوبارهٔ PDF مستندات از روی فایل‌های Markdown
 └── docs/
-    ├── report.pdf                Short project report
-    ├── run-guide.pdf             Short run guide
-    ├── design.md                 Architecture, class diagram, Command pattern
-    ├── undo-scenario.md          Transaction undo scenario
-    ├── test-scenarios.md         Test scenarios
-    └── Wallet-Ledger-Engine-Documentation.pdf   All documentation in one PDF
+    ├── report.pdf                گزارش کوتاه پروژه
+    ├── run-guide.pdf             راهنمای کوتاه اجرا
+    ├── architecture-and-goals.md هدف، نگاشت به تعریف پروژه و معماری کل
+    ├── design.md                 معماری، نمودار کلاس، الگوی فرمان
+    ├── undo-scenario.md          سناریوی لغو تراکنش
+    ├── test-scenarios.md         سناریوهای تست
+    └── Wallet-Ledger-Engine-Documentation.pdf   همهٔ مستندات در یک فایل PDF
 ```
 
-## How to run
+## نحوهٔ اجرا
 
-### Requirements
+### پیش‌نیازها
 
-- **Python 3.10 or later** (tested on 3.12 and 3.13). Check the version with `python --version` (`py --version` on Windows).
-- **pip** (installed with Python).
-- No database install is needed; SQLite is created automatically in `db.sqlite3`.
-- Dependencies are listed in `requirements.txt`: **Django**, **whitenoise** (CSS and font files) and **gunicorn** (production server only).
+- **Python ۳.۱۰ یا بالاتر** (روی ۳.۱۲ و ۳.۱۳ آزمایش شده). بررسی نسخه: `python --version` (در ویندوز `py --version`).
+- **pip** (همراه Python نصب می‌شود).
+- **PostgreSQL** باید نصب و روشن باشد. یک بار کاربر و پایگاه داده را بسازید (مقادیر پیش‌فرض با `config/settings.py` یکی است):
 
-### Step 1 — Create a virtual environment and install dependencies
+```bash
+createuser -P wallet
+createdb -O wallet wallet_ledger
+```
 
-From the `wallet_ledger_engine` folder, run these commands.
+گذرواژهٔ پیش‌فرض در `config/settings.py` برابر `wallet` است. کاربر `wallet` باید اجازهٔ ساخت پایگاه داده داشته باشد، چون `python manage.py test` یک پایگاه داده موقت برای تست می‌سازد (در صورت نیاز: `ALTER USER wallet CREATEDB;`).
+برای مقادیر دیگر، متغیرهای `POSTGRES_DB`، `POSTGRES_USER`، `POSTGRES_PASSWORD`، `POSTGRES_HOST` و `POSTGRES_PORT` را تنظیم کنید یا در فایل `.env` بنویسید.
+- وابستگی‌ها در `requirements.txt` آمده‌اند: **Django**، **psycopg** (درایور PostgreSQL)، **whitenoise** (فایل‌های CSS و فونت) و **gunicorn** (فقط برای سرور واقعی).
+
+### گام ۱ — ساخت محیط مجازی و نصب وابستگی‌ها
+
+داخل پوشهٔ `wallet_ledger_engine` این دستورها را بزنید.
 
 **Linux / macOS**
 
@@ -81,44 +90,46 @@ py -m venv .venv
 pip install -r requirements.txt
 ```
 
-If PowerShell blocks the script, run this once and activate again:
+اگر PowerShell اجرای اسکریپت را مسدود کرد، یک بار این دستور را بزنید و دوباره فعال‌سازی کنید:
 `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`.
-In **CMD**, activate with `.venv\Scripts\activate.bat` instead.
+در **CMD** به‌جای فعال‌سازی بالا از `.venv\Scripts\activate.bat` استفاده کنید.
 
-After activation, the prompt starts with `(.venv)`.
+پس از فعال‌سازی، ابتدای خط فرمان `(.venv)` نمایش داده می‌شود.
 
-### Step 2 — Create the database
+### گام ۲ — ساخت جدول‌های پایگاه داده
+
+PostgreSQL باید روشن باشد و پایگاه داده `wallet_ledger` وجود داشته باشد. سپس:
 
 ```bash
 python manage.py migrate
 ```
 
-### Step 3 — Run the tests
+### گام ۳ — اجرای تست‌ها
 
 ```bash
 python manage.py test
 ```
 
-Expected output:
+خروجی درست:
 
 ```
-Found 37 test(s).
+Found 38 test(s).
 Creating test database for alias 'default'...
 System check identified no issues (0 silenced).
-.....................................
+......................................
 ----------------------------------------------------------------------
-Ran 37 tests in 0.2s
+Ran 38 tests in 0.2s
 
 OK
 ```
 
-### Step 4 — Run the demo scenario
+### گام ۴ — اجرای سناریوی نمایشی
 
 ```bash
 python manage.py demo_scenario
 ```
 
-This command charges, transfers, undoes, shows a rejected undo, then prints the statement and audit history. The output looks like this:
+این دستور شارژ، انتقال، لغو، لغوِ ردشده، صورت‌حساب و تاریخچهٔ حسابرسی را پشت‌سرهم اجرا می‌کند و خروجی آن چنین است:
 
 ```
 1. wallets opened                              alice=    0.00  bob=    0.00
@@ -131,41 +142,43 @@ This command charges, transfers, undoes, shows a rejected undo, then prints the 
    balances unchanged                          alice=   20.00  bob=   80.00
 ```
 
-(The rest of the output also prints Alice's statement and the audit history of the undone transaction.)
+(در ادامهٔ خروجی، صورت‌حساب Alice و تاریخچهٔ حسابرسی تراکنش لغوشده هم چاپ می‌شود.)
 
-### Step 5 — Run the server (web UI and API)
+### گام ۵ — اجرای سرور (رابط وب و API)
 
 ```bash
 python manage.py runserver
 ```
 
-The server is ready when you see:
+وقتی این پیام را دیدید سرور آماده است:
 
 ```
 Starting development server at http://127.0.0.1:8000/
 Quit the server with CONTROL-C.
 ```
 
-- Open `http://127.0.0.1:8000/` for the web UI: Register, User panel (charge, transfer, statement) and Manage (all transactions, undo, audit). Amounts in the web UI are shown in Rial with thousands separators. API routes are in the next section.
-- To change the port: `python manage.py runserver 8080`.
-- To check the API automatically on any system, run `python scripts/api_demo.py` in a second terminal (it creates wallets, tries charge, transfer and undo, and prints the reports).
-- To stop the server: `Ctrl + C`.
-- To start from scratch: stop the server, delete `db.sqlite3`, and run `migrate` again.
+- باز کردن `http://127.0.0.1:8000/` رابط وب را نشان می‌دهد: «ثبت حساب»، «پنل کاربر» (شارژ، انتقال، صورت‌حساب) و «مدیریت» (همهٔ تراکنش‌ها، لغو، حسابرسی). مبلغ‌ها به ریال و با جداکنندهٔ هزارگان نمایش داده می‌شوند. مسیرهای API در بخش بعد آمده است.
+- برای تغییر درگاه: `python manage.py runserver 8080`.
+- برای آزمایش خودکار API روی همهٔ سیستم‌ها، در ترمینال دوم `python scripts/api_demo.py` را بزنید (کیف پول می‌سازد، شارژ و انتقال و لغو را امتحان می‌کند و گزارش‌ها را چاپ می‌کند).
+- برای توقف سرور: `Ctrl + C`.
+- برای شروع از صفر: سرور را متوقف کنید، پایگاه داده `wallet_ledger` را حذف و دوباره بسازید (`dropdb wallet_ledger && createdb -O wallet wallet_ledger`) و دوباره `migrate` بزنید.
 
-### Troubleshooting
+### رفع اشکال
 
-| Message or problem | Cause and fix |
+| پیام یا مشکل | علت و راه‌حل |
 |---|---|
-| `python: command not found` | Use `python3` (Linux and macOS) or `py` (Windows) instead of `python` |
-| `No module named 'django'` | The virtual environment is not active, or `pip install -r requirements.txt` was not run |
-| `no such table: wallet_wallet` | `python manage.py migrate` was not run |
-| `Error: That port is already in use` | Use another port: `python manage.py runserver 8080` |
-| `You have 1 unapplied migration(s)` | Run `python manage.py migrate` |
-| The demo page does not open | Start the server with `python manage.py runserver` and open `http://127.0.0.1:8000/` |
+| `python: command not found` | به‌جای `python` از `python3` (لینوکس و مک) یا `py` (ویندوز) استفاده کنید |
+| `No module named 'django'` | محیط مجازی فعال نیست یا `pip install -r requirements.txt` اجرا نشده است |
+| `no such table: wallet_wallet` یا `relation "wallet_wallet" does not exist` | دستور `python manage.py migrate` اجرا نشده است |
+| `connection refused` یا `password authentication failed` | PostgreSQL روشن نیست یا `POSTGRES_*` با پایگاه داده محلی یکی نیست |
+| `permission denied to create database` (هنگام تست) | `ALTER USER wallet CREATEDB;` را در `psql` اجرا کنید |
+| `Error: That port is already in use` | درگاه دیگری بدهید: `python manage.py runserver 8080` |
+| `You have 1 unapplied migration(s)` | دستور `python manage.py migrate` را بزنید |
+| صفحهٔ دمو باز نمی‌شود | سرور را با `python manage.py runserver` روشن کنید و `http://127.0.0.1:8000/` را باز کنید |
 
-## Rebuilding the documentation PDFs
+## ساخت دوبارهٔ PDF مستندات
 
-The main PDF is built from `docs/design.md`, `docs/undo-scenario.md`, `docs/test-scenarios.md` and the "How to run" section of this file. The short report and run guide are built from `scripts/build_pdf/short/`. After changing those files, rebuild all three PDFs with one command. This needs Node.js and Google Chrome:
+PDF اصلی از روی `docs/design.md`، `docs/undo-scenario.md`، `docs/test-scenarios.md` و بخش «نحوهٔ اجرا» همین فایل ساخته می‌شود؛ گزارش و راهنمای کوتاه از روی `scripts/build_pdf/short/`. پس از تغییر این فایل‌ها، هر سه PDF را با یک دستور دوباره بسازید. نیازمند Node.js و Google Chrome است:
 
 ```bash
 cd scripts/build_pdf
@@ -175,18 +188,18 @@ node build.mjs
 
 ## API
 
-The optional `X-Actor` header sets the actor name recorded in the audit log.
+سرصفحهٔ اختیاری `X-Actor` نام عامل عملیات را برای حسابرسی تعیین می‌کند.
 
-| Method | Path | Body | Description |
+| متد | مسیر | بدنه | توضیح |
 |---|---|---|---|
-| POST | `/wallets/` | `{"owner": "alice"}` | Create a wallet |
-| GET | `/wallets/<id>/` | | Balance |
-| POST | `/wallets/<id>/charge/` | `{"amount": "100.00"}` | Charge credit |
-| POST | `/transfers/` | `{"source": "<id>", "target": "<id>", "amount": "40.00"}` | Internal transfer |
-| POST | `/transactions/<id>/undo/` | | Undo a transaction |
-| GET | `/transactions/<id>/` | | Transaction details and ledger entries |
-| GET | `/wallets/<id>/statement/` | | Transaction report with the balance after each row |
-| GET | `/audit/?transaction=<id>` | | Audit history (optional filter) |
+| POST | `/wallets/` | `{"owner": "alice"}` | ساخت کیف پول |
+| GET | `/wallets/<id>/` | | موجودی |
+| POST | `/wallets/<id>/charge/` | `{"amount": "100.00"}` | شارژ اعتبار |
+| POST | `/transfers/` | `{"source": "<id>", "target": "<id>", "amount": "40.00"}` | انتقال داخلی |
+| POST | `/transactions/<id>/undo/` | | لغو تراکنش |
+| GET | `/transactions/<id>/` | | جزئیات تراکنش و ورودی‌های دفتر کل |
+| GET | `/wallets/<id>/statement/` | | گزارش تراکنش‌ها با مانده پس از هر ردیف |
+| GET | `/audit/?transaction=<id>` | | تاریخچهٔ حسابرسی (فیلتر اختیاری) |
 
 ```bash
 curl -X POST localhost:8000/wallets/ -d '{"owner":"alice"}' -H 'Content-Type: application/json'
@@ -194,16 +207,16 @@ curl -X POST localhost:8000/wallets/<ALICE_ID>/charge/ -d '{"amount":"100.00"}' 
 curl -X POST localhost:8000/transactions/<TX_ID>/undo/ -H 'X-Actor: admin'
 ```
 
-Error codes: `400` invalid input, `404` wallet or transaction not found, `409` insufficient funds or a repeated undo.
+کدهای خطا: `400` ورودی نامعتبر، `404` کیف پول یا تراکنش یافت نشد، `409` موجودی ناکافی یا لغو تکراری.
 
-## Mapping to the requested deliverables
+## نگاشت به خروجی‌های درخواستی
 
-| Deliverable | Location |
+| خروجی | محل |
 |---|---|
-| Class diagram | `docs/design.md` section 3 |
-| Command pattern document | `docs/design.md` section 4 |
-| Transaction undo scenario | `docs/undo-scenario.md` |
-| Command modelling with undo | `wallet/domain/commands.py`, `wallet/application/invoker.py` |
-| Domain layer split | Section 2 of `docs/design.md` |
-| Audit history | `AuditLogModel` and `CommandInvoker` |
-| Test scenarios | `docs/test-scenarios.md` and `wallet/tests/` |
+| نمودار کلاس | `docs/design.md` بخش ۳ |
+| مستند الگوی فرمان | `docs/design.md` بخش ۴ |
+| سناریوی لغو تراکنش | `docs/undo-scenario.md` |
+| مدل‌سازی با الگوی فرمان و بازگردانی | `wallet/domain/commands.py`، `wallet/application/invoker.py` |
+| تفکیک لایه‌های دامنه | بخش ۲ در `docs/design.md` |
+| ثبت تاریخچهٔ حسابرسی | `AuditLogModel` و `CommandInvoker` |
+| سناریوهای تست | `docs/test-scenarios.md` و پوشهٔ `wallet/tests/` |

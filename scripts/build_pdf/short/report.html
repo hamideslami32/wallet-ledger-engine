@@ -38,7 +38,7 @@
 <tr><th>لایه</th><th>مسیر</th><th>مسئولیت</th></tr>
 <tr><td>دامنه</td><td><code>wallet/domain/</code></td><td>قواعد پول: کیف پول، فرمان‌ها، اعتبارسنجی مبلغ</td></tr>
 <tr><td>کاربرد</td><td><code>wallet/application/</code></td><td>اجرا و لغو، و رابط‌های Repository و UnitOfWork</td></tr>
-<tr><td>زیرساخت</td><td><code>wallet/infrastructure/</code></td><td>پیاده‌سازی رابط‌ها با Django ORM</td></tr>
+<tr><td>زیرساخت</td><td><code>wallet/infrastructure/</code></td><td>پیاده‌سازی رابط‌ها با Django ORM روی PostgreSQL</td></tr>
 <tr><td>رابط</td><td><code>views.py</code>، <code>web_views.py</code></td><td>JSON API و صفحه‌های وب، هر دو روی <code>WalletService</code></td></tr>
 </table>
 <p>وابستگی‌ها فقط رو به داخل است: لایه‌های دامنه و کاربرد هیچ <code>import django</code> ندارند و پیاده‌سازی واقعی فقط در
@@ -57,33 +57,24 @@
 لغو یا کامل انجام می‌شود یا هیچ اثری ندارد؛ و نتیجهٔ لغو، موفق یا ردشده، در حسابرسی ثبت می‌شود.</p>
 
 <h2>۵. تاریخچهٔ حسابرسی</h2>
-<p>رویدادها: <code>WALLET_OPENED</code>، <code>COMMAND_EXECUTED</code>، <code>COMMAND_REJECTED</code>،
+<p style="text-align:right">رویدادها: <code>WALLET_OPENED</code>، <code>COMMAND_EXECUTED</code>، <code>COMMAND_REJECTED</code>،
 <code>TRANSACTION_REVERSED</code> و <code>REVERSAL_REJECTED</code>، هرکدام با زمان، عامل و جزئیات.
 جدول‌های دفتر کل و حسابرسی فقط‌افزودنی‌اند. وقتی درخواستی رد می‌شود، تغییرات پول برگردانده می‌شود ولی رویداد
 ردشدن در یک تراکنش جدا ثبت می‌شود تا از بین نرود.</p>
 
-<h2>۶. رابط وب زنده</h2>
-<p>نسخهٔ زنده در <code>https://software.hamid-eslami.ir</code> با نام «دفتر کل کیف پول» است و ورود ندارد.
-صفحه‌ها همان کارهای موتور را نشان می‌دهند:</p>
-<ul>
-<li><b>ثبت حساب جدید:</b> ساخت کیف پول با نام صاحب حساب.</li>
-<li><b>پنل کاربر:</b> انتخاب حساب، موجودی، شارژ، انتقال و صورت‌حساب. مبلغ‌ها به ریال و با جداکنندهٔ هزارگان نمایش داده می‌شوند.</li>
-<li><b>مدیریت:</b> فهرست حساب‌ها و تراکنش‌ها، جزئیات تراکنش، و لغو. پس از لغو، ثبت‌های اصلی می‌مانند و ثبت جبرانی اضافه می‌شود.</li>
-<li><b>حسابرسی:</b> رویدادهای موفق و درخواست‌های ردشده، با امکان دیدن حسابرسی همان تراکنش.</li>
-</ul>
-
-<h2>۷. تست</h2>
-<p>۳۷ تست خودکار نوشته شده و همه با موفقیت اجرا می‌شوند (<code>python manage.py test</code>):</p>
+<h2>۶. تست</h2>
+<p>۳۸ تست خودکار نوشته شده و همه با موفقیت اجرا می‌شوند (<code>python manage.py test</code>):</p>
 <table>
 <tr><th>فایل</th><th>تعداد</th><th>چه چیزی را می‌سنجد</th></tr>
 <tr><td><code>test_domain.py</code></td><td>۱۵</td><td>اعتبارسنجی مبلغ، کیف پول و فرمان‌ها، بدون پایگاه داده</td></tr>
 <tr><td><code>test_service.py</code></td><td>۱۴</td><td>اجرا و لغو روی پایگاه داده، حسابرسی، صورت‌حساب، فقط‌افزودنی بودن</td></tr>
 <tr><td><code>test_api.py</code></td><td>۳</td><td>جریان کامل API و کدهای خطا</td></tr>
-<tr><td><code>test_ui.py</code></td><td>۵</td><td>فرم‌های رابط وب، پیام‌های خطا و محافظت CSRF</td></tr>
+<tr><td><code>test_ui.py</code></td><td>۶</td><td>فرم‌های رابط وب، پیام‌های خطا و محافظت CSRF</td></tr>
 </table>
-<p>دستور <code>python manage.py demo_scenario</code> هم سناریوی شارژ، انتقال، لغو و لغوهای ردشده را نشان می‌دهد.</p>
+<p>دستور <code>python manage.py demo_scenario</code> هم سناریوی شارژ، انتقال، لغو و لغوهای ردشده را نشان می‌دهد.
+همین کارها را می‌توان در رابط وب، محلی یا در نسخهٔ زنده، با فرم انجام داد و نتیجه را در صفحهٔ «حسابرسی» دید.</p>
 
-<h2>۸. مستندات بیشتر</h2>
+<h2>۷. مستندات بیشتر</h2>
 <ul>
 <li><code>docs/run-guide.pdf</code>: راهنمای کوتاه اجرا.</li>
 <li><code>https://software.hamid-eslami.ir</code>: نسخهٔ زندهٔ رابط وب برای امتحان شارژ، انتقال، لغو و حسابرسی.</li>

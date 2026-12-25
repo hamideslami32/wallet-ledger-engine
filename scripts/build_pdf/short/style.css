@@ -1,39 +1,31 @@
 @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
-html { direction: ltr; }
+html { direction: rtl; }
 body {
   font-family: Vazirmatn, sans-serif;
-  font-size: 10pt; line-height: 1.55; color: #1d2530; margin: 0;
+  font-size: 10pt; line-height: 1.8; color: #1d2530; margin: 0;
 }
 h1 { font-size: 19pt; margin: 0 0 1mm; color: #1f3a5f; }
 h2 { font-size: 13pt; color: #1f3a5f; margin: 6mm 0 2mm; padding-bottom: 1mm;
      border-bottom: 1.5px solid #c9d3e3; break-after: avoid; }
 h3 { font-size: 10.5pt; margin: 3mm 0 1mm; break-after: avoid; }
 p { margin: 1.5mm 0; text-align: justify; }
-ul, ol { margin: 1mm 0; padding-left: 6mm; padding-right: 0; }
+ul, ol { margin: 1mm 0; padding-right: 6mm; padding-left: 0; }
 li { margin: 0.6mm 0; }
-.sub { color: #555; font-size: 10pt; margin-bottom: 4mm; }
+.sub { color: #555; font-size: 10pt; margin-bottom: 4mm; direction: ltr; text-align: right; }
 .meta { border: 1px solid #c9d3e3; background: #f4f7fb; border-radius: 3px;
         padding: 3mm 4mm; margin: 3mm 0 4mm; font-size: 9.5pt; width: 100%; }
-.meta td { padding: 0.5mm 6mm 0.5mm 0; border: none; background: none; }
-code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.meta td { padding: 0.5mm 0 0.5mm 6mm; border: none; background: none; }
+code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; direction: ltr; unicode-bidi: isolate; }
 code { white-space: nowrap; font-size: 8.6pt; background: #eef1f5; padding: 0 1.2mm; border-radius: 2px; }
 pre {
   font-size: 8.6pt; line-height: 1.5; background: #f4f6f9; border: 1px solid #dde3ea;
-  border-left: 3px solid #1f3a5f; padding: 2.5mm 3.5mm; margin: 2mm 0;
+  border-right: 3px solid #1f3a5f; padding: 2.5mm 3.5mm; margin: 2mm 0;
   text-align: left; white-space: pre-wrap; break-inside: avoid;
 }
 table { border-collapse: collapse; width: 100%; margin: 2mm 0; font-size: 9pt; line-height: 1.5; break-inside: avoid; }
-th, td { border: 1px solid #d3dae4; padding: 1.2mm 2.2mm; text-align: left; vertical-align: top; }
+th, td { border: 1px solid #d3dae4; padding: 1.2mm 2.2mm; text-align: right; vertical-align: top; }
 th { background: #e8eef6; }
-.note { border-left: 3px solid #d29922; background: #fff8e6; padding: 2mm 3.5mm; margin: 3mm 0;
+.note { border-right: 3px solid #d29922; background: #fff8e6; padding: 2mm 3.5mm; margin: 3mm 0;
         font-size: 9.5pt; break-inside: avoid; }
 .step { display: inline-block; width: 6mm; height: 6mm; line-height: 6mm; text-align: center;
-        border-radius: 50%; background: #1f3a5f; color: #fff; font-size: 9pt; margin-right: 2mm; }
-html[dir="rtl"] { direction: rtl; }
-html[dir="rtl"] body { line-height: 1.8; }
-html[dir="rtl"] ul, html[dir="rtl"] ol { padding-right: 6mm; padding-left: 0; }
-html[dir="rtl"] .sub { direction: ltr; text-align: right; }
-html[dir="rtl"] .meta td { padding: 0.5mm 0 0.5mm 6mm; }
-html[dir="rtl"] code, html[dir="rtl"] pre { direction: ltr; unicode-bidi: isolate; }
-html[dir="rtl"] pre { border-right: 3px solid #1f3a5f; border-left: 1px solid #dde3ea; }
-html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
+        border-radius: 50%; background: #1f3a5f; color: #fff; font-size: 9pt; margin-left: 2mm; }

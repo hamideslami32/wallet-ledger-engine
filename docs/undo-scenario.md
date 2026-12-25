@@ -1,25 +1,25 @@
-# Transaction Undo Scenario
+# سناریوی لغو تراکنش
 
-## 1. Main scenario: undoing a transfer
+## ۱. سناریوی اصلی: لغو یک انتقال
 
-The same scenario can be run with `python manage.py demo_scenario`.
+همین سناریو با `python manage.py demo_scenario` قابل اجراست.
 
-| Step | Operation | Alice's balance | Bob's balance | Ledger | Audit history |
+| گام | عملیات | موجودی Alice | موجودی Bob | دفتر کل | تاریخچهٔ حسابرسی |
 |---|---|---|---|---|---|
-| 1 | Create two wallets | 0.00 | 0.00 | — | `WALLET_OPENED` × 2 |
-| 2 | Charge Alice 100.00 | 100.00 | 0.00 | `+100 (Alice, POSTING)` | `COMMAND_EXECUTED` (CHARGE) |
-| 3 | Transfer 40.00 from Alice to Bob | 60.00 | 40.00 | `-40 (Alice, POSTING)`, `+40 (Bob, POSTING)` | `COMMAND_EXECUTED` (TRANSFER) |
-| 4 | **Undo the transfer** | 100.00 | 0.00 | `-40 (Bob, REVERSAL)`, `+40 (Alice, REVERSAL)` | `TRANSACTION_REVERSED` |
+| ۱ | ساخت دو کیف پول | 0.00 | 0.00 | — | `WALLET_OPENED` × ۲ |
+| ۲ | شارژ ۱۰۰.۰۰ برای Alice | 100.00 | 0.00 | `+100 (Alice, POSTING)` | `COMMAND_EXECUTED` (CHARGE) |
+| ۳ | انتقال ۴۰.۰۰ از Alice به Bob | 60.00 | 40.00 | `-40 (Alice, POSTING)`، `+40 (Bob, POSTING)` | `COMMAND_EXECUTED` (TRANSFER) |
+| ۴ | **لغو انتقال** | 100.00 | 0.00 | `-40 (Bob, REVERSAL)`، `+40 (Alice, REVERSAL)` | `TRANSACTION_REVERSED` |
 
-After step 4 the transfer's status is `REVERSED` and `reversed_at` is set. No row has been deleted; Alice's statement looks like this:
+پس از گام ۴ وضعیت تراکنش انتقال `REVERSED` است و `reversed_at` مقدار دارد. هیچ ردیفی حذف نشده است؛ صورت‌حساب Alice چنین است:
 
-| Type | Entry | Amount | Balance |
+| نوع | ردیف | مبلغ | مانده |
 |---|---|---|---|
 | CHARGE | POSTING | +100.00 | 100.00 |
 | TRANSFER | POSTING | -40.00 | 60.00 |
 | TRANSFER | REVERSAL | +40.00 | 100.00 |
 
-## 2. Sequence diagram
+## ۲. نمودار توالی
 
 ```mermaid
 sequenceDiagram
@@ -48,7 +48,7 @@ sequenceDiagram
     API-->>Admin: 200 OK
 ```
 
-## 3. Transaction state diagram
+## ۳. نمودار وضعیت تراکنش
 
 ```mermaid
 stateDiagram-v2
@@ -59,33 +59,33 @@ stateDiagram-v2
     REVERSED --> REVERSED : undo() rejected
 ```
 
-A transaction can be undone only once; `REVERSED` is the final state.
+یک تراکنش فقط یک بار لغو می‌شود و `REVERSED` وضعیت نهایی است.
 
-## 4. Undo rules
+## ۴. قواعد لغو
 
-1. Only a transaction with status `COMPLETED` can be undone.
-2. Undo runs the opposite action of the same command, for the same amount and the same wallets.
-3. Undo must respect all balance rules: no wallet's balance may become negative.
-4. Undo either completes fully or has no effect at all (atomic).
-5. The result of an undo, successful or rejected, is recorded in the audit history.
+1. فقط تراکنش با وضعیت `COMPLETED` قابل لغو است.
+2. لغو، عمل معکوس همان فرمان را روی همان مبلغ و همان کیف پول‌ها اجرا می‌کند.
+3. لغو باید همهٔ قواعد موجودی را رعایت کند: موجودی هیچ کیف پولی منفی نمی‌شود.
+4. لغو یا کاملاً انجام می‌شود یا هیچ اثری ندارد (اتمیک).
+5. نتیجهٔ لغو، چه موفق چه ردشده، در تاریخچهٔ حسابرسی ثبت می‌شود.
 
-## 5. Failure scenarios
+## ۵. سناریوهای شکست
 
-| Situation | Outcome | Error code / HTTP | Effect on data | Audit |
+| وضعیت | نتیجه | کد خطا / HTTP | اثر بر داده‌ها | حسابرسی |
 |---|---|---|---|---|
-| Undo the same transaction again | Rejected | `transaction_already_reversed` / 409 | No change | `REVERSAL_REJECTED` |
-| Undo a charge whose credit has been spent (for example, charge 100, then transfer 80) | Rejected | `insufficient_funds` / 409 | No change; the transaction stays `COMPLETED` | `REVERSAL_REJECTED` |
-| Undo a transfer whose recipient has spent the money | Rejected | `insufficient_funds` / 409 | No change in either wallet | `REVERSAL_REJECTED` |
-| Unknown transaction id | Rejected | `transaction_not_found` / 404 | No change | `REVERSAL_REJECTED` (without a transaction id) |
-| Invalid id | Rejected | `invalid_payload` / 400 | No change | `REVERSAL_REJECTED` |
+| لغو دوبارهٔ همان تراکنش | رد | `transaction_already_reversed` / 409 | بدون تغییر | `REVERSAL_REJECTED` |
+| لغو شارژی که اعتبار آن خرج شده (مثلاً شارژ ۱۰۰ و سپس انتقال ۸۰) | رد | `insufficient_funds` / 409 | بدون تغییر؛ تراکنش `COMPLETED` می‌ماند | `REVERSAL_REJECTED` |
+| لغو انتقالی که مقصد پول را خرج کرده | رد | `insufficient_funds` / 409 | بدون تغییر در هر دو کیف پول | `REVERSAL_REJECTED` |
+| شناسهٔ تراکنش ناموجود | رد | `transaction_not_found` / 404 | بدون تغییر | `REVERSAL_REJECTED` (بدون شناسهٔ تراکنش) |
+| شناسهٔ نامعتبر | رد | `invalid_payload` / 400 | بدون تغییر | `REVERSAL_REJECTED` |
 
-### Example failure output
+### نمونهٔ خروجی شکست
 
-Alice charged 100 and gave 80 to Bob; undoing the charge is now impossible because Alice has only 20:
+Alice ۱۰۰ شارژ کرده و ۸۰ به Bob داده است؛ حالا لغو شارژ ممکن نیست چون Alice فقط ۲۰ دارد:
 
 ```
 7. undo of the charge rejected: insufficient_funds (credit already spent)
    balances unchanged    alice=20.00  bob=80.00
 ```
 
-To resolve this, first undo the transfer (if Bob still has the money), and then the charge.
+برای حل این وضعیت باید ابتدا انتقال لغو شود (اگر Bob هنوز پول را دارد) و سپس شارژ.

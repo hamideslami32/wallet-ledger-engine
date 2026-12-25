@@ -51,6 +51,20 @@ class TestWebUi(TestCase):
         self.assertNotContains(res, "Pay to account X")
         self.assertContains(res, "درخواست انجام نشد.")
 
+    def test_transfer_hides_own_wallet_and_needs_another_account(self):
+        alice = self.open_wallet("alice")
+        alone = self.client.get(f"/app/panel/?wallet={alice}")
+        self.assertNotContains(alone, f'<option value="{alice}">alice</option>')
+        self.assertContains(alone, "برای انتقال به حساب دیگری نیاز دارید.")
+        self.assertContains(alone, "یک حساب بسازید")
+        self.assertContains(alone, "disabled")
+
+        bob = self.open_wallet("bob")
+        ready = self.client.get(f"/app/panel/?wallet={alice}")
+        self.assertNotContains(ready, f'<option value="{alice}">alice</option>')
+        self.assertContains(ready, f'<option value="{bob}">bob</option>')
+        self.assertNotContains(ready, "برای انتقال به حساب دیگری نیاز دارید.")
+
     def test_forms_require_csrf_token(self):
         from django.test import Client
 

@@ -1,36 +1,36 @@
-# System Design
+# طراحی سیستم
 
-## 1. Project scope
+## ۱. دامنهٔ پروژه
 
-The system does three things:
+سیستم سه کار انجام می‌دهد:
 
-1. **Charge credit**: add credit to a wallet.
-2. **Internal transfer**: move credit from one user's wallet to another's.
-3. **Transaction report**: a statement for each wallet with the balance after every row.
+1. **شارژ اعتبار**: افزودن اعتبار به یک کیف پول.
+2. **انتقال داخلی**: انتقال اعتبار از کیف پول یک کاربر به کیف پول کاربر دیگر.
+3. **گزارش تراکنش**: صورت‌حساب هر کیف پول با مانده پس از هر ردیف.
 
-In addition, every transaction can be **undone**, and every important event is recorded in the **audit history**.
+علاوه بر آن، هر تراکنش قابل **لغو** است و هر رویداد مهم در **تاریخچهٔ حسابرسی** ثبت می‌شود.
 
-## 2. Layered architecture
+## ۲. معماری لایه‌ای
 
-| Layer | Path | Responsibility | Depends on |
+| لایه | مسیر | مسئولیت | به چه چیزی وابسته است |
 |---|---|---|---|
-| Domain | `wallet/domain/` | Business rules: `Wallet`, commands, amount validation, exceptions | Nothing (pure Python) |
-| Application | `wallet/application/` | `CommandInvoker`, `CommandFactory`, `WalletService`, Repository and UnitOfWork interfaces | Domain only |
-| Infrastructure | `wallet/infrastructure/` | ORM models, Repository and UnitOfWork implementations | Domain, Application, Django |
-| Interface | `wallet/views.py`, `wallet/web_views.py`, `wallet/urls.py` | JSON API and web pages; both call only `WalletService` and turn domain exceptions into HTTP codes or page messages | Application, Django |
-| Composition root | `wallet/composition.py` | The only place where the real implementations are chosen | All layers |
+| دامنه (Domain) | `wallet/domain/` | قواعد کسب‌وکار: `Wallet`، فرمان‌ها، اعتبارسنجی مبلغ، استثناها | هیچ چیز (Python خالص) |
+| کاربرد (Application) | `wallet/application/` | `CommandInvoker`، `CommandFactory`، `WalletService`، رابط‌های Repository و UnitOfWork | فقط دامنه |
+| زیرساخت (Infrastructure) | `wallet/infrastructure/` | مدل‌های ORM (PostgreSQL)، پیاده‌سازی Repository و UnitOfWork | دامنه، کاربرد، Django |
+| رابط (Interface) | `wallet/views.py`، `wallet/web_views.py`، `wallet/urls.py` | JSON API و صفحه‌های وب؛ هر دو فقط `WalletService` را صدا می‌زنند و استثنای دامنه را به کد HTTP یا پیام فارسی تبدیل می‌کنند | کاربرد، Django |
+| ریشهٔ ترکیب | `wallet/composition.py` | تنها جایی که پیاده‌سازی‌های واقعی انتخاب می‌شوند | همهٔ لایه‌ها |
 
-**Dependency rule:** dependencies point inward only (towards the domain). The `domain` and `application` folders contain no `import django`,
-so the business rules can be tested without a database or a web server (`wallet/tests/test_domain.py`).
-The application layer knows only the interfaces (`ports.py`); the infrastructure layer provides their implementations (Dependency Inversion Principle).
+**قاعدهٔ وابستگی:** وابستگی‌ها فقط به سمت داخل (دامنه) است. دو پوشهٔ `domain` و `application` هیچ `import django` ندارند،
+بنابراین قواعد کسب‌وکار بدون پایگاه داده و بدون وب‌سرور تست می‌شوند (`wallet/tests/test_domain.py`).
+لایهٔ کاربرد فقط «رابط‌ها» (`ports.py`) را می‌شناسد و پیاده‌سازی آن‌ها را زیرساخت فراهم می‌کند (اصل وارونگی وابستگی).
 
-## 3. Class diagram
+## ۳. نمودار کلاس
 
-For readability the class diagram is split into three parts. Each part covers one topic, and together they cover all the classes and relationships in the system. `CommandInvoker` and `CommandFactory` link the parts, which is why they appear in more than one diagram.
+برای خوانایی، نمودار کلاس در سه بخش آمده است. هر بخش یک موضوع دارد و مجموع آن‌ها همهٔ کلاس‌ها و رابطه‌های سامانه را پوشش می‌دهد. `CommandInvoker` و `CommandFactory` پیوند بخش‌ها هستند و به همین دلیل در بیش از یک نمودار تکرار شده‌اند.
 
-### 3.1 The Command pattern
+### ۳.۱ الگوی فرمان
 
-The pattern roles at a glance: `CommandFactory` creates the command, `CommandInvoker` executes or undoes it, `ChargeCommand` and `TransferCommand` are the concrete commands, and `Wallet` is the receiver that does the real work.
+نقش‌های الگو در یک نگاه: `CommandFactory` فرمان را می‌سازد، `CommandInvoker` آن را اجرا یا لغو می‌کند، `ChargeCommand` و `TransferCommand` فرمان‌های مشخص هستند و `Wallet` گیرنده‌ای است که کار واقعی را انجام می‌دهد.
 
 ```mermaid
 classDiagram
@@ -87,9 +87,9 @@ TransferCommand --> Wallet : source and target
 Command ..> LedgerEntry : returns
 ```
 
-### 3.2 Application layer
+### ۳.۲ لایهٔ کاربرد
 
-`WalletService` is a simple facade for the interface layer and hands the work to `CommandInvoker`. The invoker records every execution in a `TransactionRecord`.
+`WalletService` نمای ساده‌ای برای لایهٔ رابط است و کار را به `CommandInvoker` می‌سپارد. Invoker هر اجرا را در یک `TransactionRecord` ثبت می‌کند.
 
 ```mermaid
 classDiagram
@@ -129,9 +129,9 @@ CommandInvoker --> CommandFactory
 CommandInvoker ..> TransactionRecord : records
 ```
 
-### 3.3 Ports and infrastructure implementations
+### ۳.۳ پورت‌ها و پیاده‌سازی‌های زیرساخت
 
-The `<<interface>>` types are defined in the application layer and implemented by Django (Dependency Inversion Principle).
+رابط‌های `<<interface>>` در لایهٔ کاربرد تعریف شده‌اند و Django آن‌ها را پیاده‌سازی می‌کند (اصل وارونگی وابستگی).
 
 ```mermaid
 classDiagram
@@ -174,82 +174,82 @@ TransactionRepository <|.. DjangoTransactionRepository
 AuditRepository <|.. DjangoAuditRepository
 ```
 
-> To export any diagram as an image (PNG/PDF), paste its code into [mermaid.live](https://mermaid.live).
+> برای گرفتن تصویر (PNG/PDF) هر نمودار، کد آن را در [mermaid.live](https://mermaid.live) قرار دهید و خروجی بگیرید.
 
-## 4. The Command pattern
+## ۴. الگوی فرمان (Command Pattern)
 
-### 4.1 Roles
+### ۴.۱ نقش‌ها
 
-| Pattern role | Class in the project | Description |
+| نقش در الگو | کلاس در پروژه | توضیح |
 |---|---|---|
-| Command | `Command` (`domain/commands.py`) | Abstract interface with `execute()` and `undo()` |
-| ConcreteCommand | `ChargeCommand`, `TransferCommand` | Each knows how to execute and how to compensate |
-| Receiver | `Wallet` | Does the real work (`deposit` and `withdraw`) |
-| Invoker | `CommandInvoker` (`application/invoker.py`) | Runs the command and records history and audit |
-| Client | `CommandFactory` | Builds the command and connects the receivers to it |
-| History | `TransactionRecord` with its ledger entries | The serialized, executed command; the basis for Undo |
+| Command | `Command` (`domain/commands.py`) | رابط انتزاعی با `execute()` و `undo()` |
+| ConcreteCommand | `ChargeCommand`، `TransferCommand` | هر کدام می‌دانند چگونه اجرا و جبران شوند |
+| Receiver | `Wallet` | کار واقعی (`deposit` و `withdraw`) را انجام می‌دهد |
+| Invoker | `CommandInvoker` (`application/invoker.py`) | فرمان را اجرا می‌کند و تاریخچه و حسابرسی را ثبت می‌کند |
+| Client | `CommandFactory` | فرمان را می‌سازد و گیرنده‌ها را به آن وصل می‌کند |
+| History | `TransactionRecord` به‌همراه ورودی‌های دفتر کل | فرمان سریال‌شدهٔ اجراشده؛ پایه‌ای برای Undo |
 
-### 4.2 Execute and undo flow
+### ۴.۲ جریان اجرا و لغو
 
-- **Execute:** `WalletService.charge/transfer` → `CommandInvoker.execute(type, payload, actor)` → `CommandFactory.create` (loads and locks the wallets) → `command.execute()` → save the balances, the `TransactionRecord`, the ledger entries (kind `POSTING`) and the `COMMAND_EXECUTED` audit event, all in one database transaction.
-- **Undo:** `CommandInvoker.undo(transaction_id, actor)` → read the `TransactionRecord` → rebuild the command from `type` and `payload` → `command.undo()` → record the compensating entries (kind `REVERSAL`), change the status to `REVERSED` and record `TRANSACTION_REVERSED`.
+- **اجرا:** `WalletService.charge/transfer` → `CommandInvoker.execute(type, payload, actor)` → `CommandFactory.create` (بارگذاری و قفل کیف پول‌ها) → `command.execute()` → ذخیرهٔ موجودی‌ها، `TransactionRecord`، ورودی‌های دفتر کل (نوع `POSTING`) و رویداد حسابرسی `COMMAND_EXECUTED`؛ همه در یک تراکنش پایگاه داده.
+- **لغو:** `CommandInvoker.undo(transaction_id, actor)` → خواندن `TransactionRecord` → ساخت دوبارهٔ فرمان از `type` و `payload` → `command.undo()` → ثبت ورودی‌های جبرانی (نوع `REVERSAL`)، تغییر وضعیت به `REVERSED` و رویداد `TRANSACTION_REVERSED`.
 
-### 4.3 Why commands are serializable
+### ۴.۳ چرا فرمان‌ها سریال‌پذیرند؟
 
-In a web application an undo request usually arrives in a different request, or even a different process, so an in-memory Undo stack is not enough.
-Each command is turned into a small JSON object by `to_payload()`, stored together with its `type` in the transactions table, and rebuilt by `CommandFactory`.
-In this project the "command history" is the transactions table itself, and unlike an in-memory stack it survives a restart.
+در یک برنامهٔ وب، درخواست لغو معمولاً در درخواست یا حتی پردازش دیگری می‌رسد؛ پس پشتهٔ Undo درون حافظه کافی نیست.
+هر فرمان با `to_payload()` به یک JSON کوچک تبدیل می‌شود، همراه با `type` در جدول تراکنش‌ها ذخیره می‌شود و `CommandFactory`
+آن را دوباره می‌سازد. «تاریخچهٔ فرمان‌ها» در این پروژه همان جدول تراکنش‌هاست و برخلاف پشتهٔ حافظه، با راه‌اندازی مجدد از بین نمی‌رود.
 
-### 4.4 Atomic execute and undo
+### ۴.۴ اتمیک بودن اجرا و لغو
 
-In both `execute` and `undo`, the first operation that can fail (`withdraw`) runs before any change is made.
-So if a command fails, no balance has changed. On top of that, `CommandInvoker` runs all database changes inside one `UnitOfWork`
-and rolls everything back on error.
+در هر دو `execute` و `undo`، اولین عملیاتی که می‌تواند شکست بخورد (`withdraw`) پیش از هر تغییری انجام می‌شود.
+پس اگر فرمان خطا بدهد، هیچ موجودی‌ای تغییر نکرده است. علاوه بر آن، `CommandInvoker` همهٔ تغییرات پایگاه داده را در یک `UnitOfWork`
+اجرا می‌کند و در صورت خطا همه را برمی‌گرداند.
 
-## 5. Design decisions
+## ۵. تصمیم‌های طراحی
 
-1. **Undo means a compensating transaction, not deletion.** No row is deleted or edited. Undo adds `REVERSAL` entries to the ledger, so the report and the audit stay complete and reviewable.
-2. **Ledger invariant.** For every wallet, the sum of the `delta` of its ledger entries equals its balance, and the balance never goes negative (checked in the domain and also guaranteed in the database by a `CheckConstraint`). The test `test_ledger_sum_equals_balance_after_mixed_operations` checks this invariant.
-3. **Rejected requests are audited.** When a command is rejected (for example, insufficient funds), the money changes are rolled back, but a `COMMAND_REJECTED` or `REVERSAL_REJECTED` event is written and committed in a separate `UnitOfWork`.
-4. **Append-only ledger and audit log.** At the ORM level `AppendOnlyModel` rejects `save` on an existing row, `delete`, and `QuerySet.update/delete`. (A real system should also enforce this with database permissions or a trigger.)
-5. **Fixed lock order.** `CommandFactory` always locks wallets in id order (`select_for_update`), so two opposite concurrent transfers (A→B and B→A) cannot deadlock.
-6. **Amounts use `Decimal`.** `float` is never used for money; an amount must be positive, have at most two decimal places and stay below the defined limit.
-7. **Domain errors.** Every business-rule violation is a subclass of `DomainError` with a stable `code`. Converting them to HTTP codes happens only in the interface layer.
+1. **لغو یعنی تراکنش جبرانی، نه حذف.** هیچ ردیفی حذف یا ویرایش نمی‌شود. لغو، ورودی‌های `REVERSAL` را به دفتر کل اضافه می‌کند؛ بنابراین گزارش و حسابرسی همیشه کامل و قابل بازبینی می‌ماند.
+2. **ثابت (Invariant) دفتر کل.** برای هر کیف پول، مجموع `delta` ورودی‌های دفتر کل برابر موجودی آن است و موجودی هرگز منفی نمی‌شود (در دامنه کنترل می‌شود و در پایگاه داده هم با `CheckConstraint` تضمین شده است). تست `test_ledger_sum_equals_balance_after_mixed_operations` این ثابت را بررسی می‌کند.
+3. **حسابرسی درخواست‌های ردشده.** وقتی فرمانی رد می‌شود (مثلاً موجودی ناکافی)، تغییرات پول برگردانده می‌شود، ولی رویداد `COMMAND_REJECTED` یا `REVERSAL_REJECTED` در یک `UnitOfWork` جداگانه ثبت و تأیید (commit) می‌شود.
+4. **دفتر کل و حسابرسی فقط-افزودنی.** `AppendOnlyModel` در سطح ORM `save` روی ردیف موجود، `delete` و `QuerySet.update/delete` را رد می‌کند. (در سیستم واقعی باید این محدودیت با دسترسی‌های پایگاه داده یا Trigger هم اعمال شود.)
+5. **ترتیب ثابت قفل‌ها.** `CommandFactory` کیف پول‌ها را همیشه به ترتیب شناسه قفل می‌کند (`select_for_update`)، تا دو انتقال معکوس هم‌زمان (A→B و B→A) به بن‌بست نخورند.
+6. **مبلغ با `Decimal`.** هرگز `float` برای پول استفاده نشده است؛ مبلغ باید مثبت، حداکثر دو رقم اعشار و کمتر از سقف تعریف‌شده باشد.
+7. **خطاهای دامنه.** همهٔ تخلفات قواعد کسب‌وکار زیرکلاس `DomainError` با `code` پایدارند. تبدیل آن‌ها به کد HTTP فقط در لایهٔ رابط انجام می‌شود.
 
-## 6. Design principles applied
+## ۶. اصول طراحی به‌کاررفته
 
-| Principle | Example in the project |
+| اصل | مثال در پروژه |
 |---|---|
-| SRP | `Wallet` holds only the balance rules; `CommandInvoker` only runs and records; `WalletService` only coordinates; repositories only store |
-| OCP | A new command = one new class + one line in `CommandFactory.REGISTRY`, with no change to `CommandInvoker` |
-| LSP | `ChargeCommand` and `TransferCommand` can replace `Command` anywhere it is expected |
-| ISP | Small, separate interfaces: `WalletRepository`, `TransactionRepository`, `AuditRepository`, `UnitOfWork` |
-| DIP | `application` depends on `ports.py`, not on Django; the implementations are injected in `composition.py` |
+| SRP | `Wallet` فقط قاعدهٔ موجودی؛ `CommandInvoker` فقط اجرا و ثبت؛ `WalletService` فقط هماهنگی؛ Repositoryها فقط ذخیره‌سازی |
+| OCP | فرمان جدید = یک کلاس جدید + یک خط در `CommandFactory.REGISTRY`، بدون تغییر در `CommandInvoker` |
+| LSP | `ChargeCommand` و `TransferCommand` در هر جایی که `Command` انتظار می‌رود قابل جایگزینی‌اند |
+| ISP | رابط‌های کوچک و جدا: `WalletRepository`، `TransactionRepository`، `AuditRepository`، `UnitOfWork` |
+| DIP | `application` به `ports.py` وابسته است، نه به Django؛ پیاده‌سازی در `composition.py` تزریق می‌شود |
 
-### Design patterns applied
+### الگوهای طراحی به‌کاررفته
 
-| Pattern | Class or file | Use in the project |
+| الگو | کلاس یا فایل | کاربرد در پروژه |
 |---|---|---|
-| Command | `Command`, `ChargeCommand`, `TransferCommand`, `CommandInvoker` | Every transaction is an object with `execute()` and `undo()` (section 4) |
-| Factory (with a registry) | `CommandFactory.REGISTRY` | Builds a command from `type` and `payload`, both for a fresh execution and for rebuilding it on undo |
-| Facade | `WalletService` | A simple front for the interface layer; the views know nothing about the invoker or the repositories |
-| Repository | `WalletRepository`, `TransactionRepository`, `AuditRepository` | Separates the application logic from how data is stored |
-| Unit of Work | `UnitOfWork`, `DjangoUnitOfWork` | All changes of one execute or undo are committed together or not at all |
-| Ports and Adapters | `ports.py` (ports), `infrastructure/repositories.py` (adapters) | The application layer knows only the interfaces and Django stays at the edge of the system |
-| Composition Root / dependency injection | `composition.py` | The only place where the real implementations are built and wired together |
-| Value Object | `LedgerEntry` and the validated `Decimal` amount (`to_amount`) | Immutable values without identity |
+| Command | `Command`، `ChargeCommand`، `TransferCommand`، `CommandInvoker` | هر تراکنش یک شیء با `execute()` و `undo()` است (بخش ۴) |
+| Factory (با جدول ثبت) | `CommandFactory.REGISTRY` | ساخت فرمان از روی `type` و `payload`، هم برای اجرای تازه و هم برای بازسازی هنگام لغو |
+| Facade | `WalletService` | یک نمای ساده برای لایهٔ رابط؛ View‌ها از Invoker و Repositoryها خبر ندارند |
+| Repository | `WalletRepository`، `TransactionRepository`، `AuditRepository` | جدا کردن منطق برنامه از نحوهٔ ذخیره‌سازی |
+| Unit of Work | `UnitOfWork`، `DjangoUnitOfWork` | همهٔ تغییرات یک اجرا یا لغو با هم ثبت می‌شوند یا هیچ‌کدام |
+| Ports and Adapters | `ports.py` (پورت‌ها)، `infrastructure/repositories.py` (آداپتورها) | لایهٔ کاربرد فقط رابط‌ها را می‌شناسد و Django در لبهٔ سیستم می‌ماند |
+| Composition Root / تزریق وابستگی | `composition.py` | تنها جایی که پیاده‌سازی‌های واقعی ساخته و به هم وصل می‌شوند |
+| Value Object | `LedgerEntry` و مبلغ `Decimal` اعتبارسنجی‌شده (`to_amount`) | مقدارهای تغییرناپذیر بدون هویت |
 
-## 7. Adding a new command (for example, withdraw)
+## ۷. افزودن فرمان جدید (مثلاً برداشت)
 
-1. In `domain/commands.py` write the class `WithdrawCommand(Command)` with `TYPE = "WITHDRAW"` (`execute`, `undo`, `to_payload`, `wallet_ids_from_payload`, `from_payload`).
-2. Register it in `CommandFactory.REGISTRY`.
-3. Add a method to `WalletService` and a route in `views.py` (and, if needed, a form in `web_views.py`).
+1. در `domain/commands.py` کلاس `WithdrawCommand(Command)` را با `TYPE = "WITHDRAW"` بنویسید (`execute`، `undo`، `to_payload`، `wallet_ids_from_payload`، `from_payload`).
+2. آن را در `CommandFactory.REGISTRY` ثبت کنید.
+3. یک متد در `WalletService` و یک مسیر در `views.py` (و در صورت نیاز یک فرم در `web_views.py`) اضافه کنید.
 
-No change is needed in `CommandInvoker`, the ledger, the audit or the undo logic.
+هیچ تغییری در `CommandInvoker`، دفتر کل، حسابرسی یا منطق لغو لازم نیست.
 
-## 8. Limitations and possible extensions
+## ۸. محدودیت‌ها و توسعه‌های ممکن
 
-- Authentication and authorization are not implemented; the actor name is read from the `X-Actor` header. In a real system it should come from the authenticated user, and only permitted roles should be able to undo.
-- The default database is SQLite, which does not support `select_for_update` (the locks have no effect). Use PostgreSQL for real concurrency.
-- There is only one currency, and there is no idempotency key to prevent a repeated request from being recorded twice.
-- Undoing a transaction whose money has been spent is rejected (`insufficient_funds`); chained undo of dependent transactions is not supported.
+- احراز هویت و سطح دسترسی پیاده‌سازی نشده است؛ نام عامل از سرصفحهٔ `X-Actor` خوانده می‌شود. در سیستم واقعی باید از کاربر احراز‌هویت‌شده گرفته شود و فقط نقش‌های مجاز بتوانند لغو کنند.
+- پایگاه داده PostgreSQL است و `select_for_update` روی آن قفل ردیفی واقعی ایجاد می‌کند. با این حال تست خودکار برای دو درخواست هم‌زمان نوشته نشده است (فقط ترتیب ثابت قفل‌ها در طراحی رعایت شده).
+- فقط یک واحد پول وجود دارد و کلید یکتایی درخواست (Idempotency-Key) برای جلوگیری از ثبت دوبارهٔ یک درخواست تکراری پیاده‌سازی نشده است.
+- لغو تراکنشی که پول آن خرج شده است رد می‌شود (`insufficient_funds`)؛ لغو زنجیره‌ای تراکنش‌های وابسته پشتیبانی نمی‌شود.

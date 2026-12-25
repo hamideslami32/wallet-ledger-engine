@@ -58,19 +58,22 @@
   </section>
   <section class="card pad">
     <h2>انتقال</h2>
+    {% if wallets|length < 2 %}
+    <div class="alert alert-warn" style="margin-bottom:12px">برای انتقال به حساب دیگری نیاز دارید. <a href="{% url 'ui-register' %}">یک حساب بسازید</a></div>
+    {% endif %}
     <form method="post" action="{% url 'ui-transfer' %}">
       {% csrf_token %}
       <input type="hidden" name="source" value="{{ current.id }}" />
       <label class="field" for="target">حساب مقصد
-        <select id="target" name="target" required>
+        <select id="target" name="target" required {% if wallets|length < 2 %}disabled{% endif %}>
           <option value="">انتخاب حساب</option>
-          {% for w in wallets %}<option value="{{ w.id }}">{{ w.owner }}</option>{% endfor %}
+          {% for w in wallets %}{% if w.id != current.id %}<option value="{{ w.id }}">{{ w.owner }}</option>{% endif %}{% endfor %}
         </select>
       </label>
       <label class="field" for="transfer-amount" style="margin-top:12px">مبلغ (ریال)
-        <input class="num" id="transfer-amount" name="amount" required placeholder="مثلاً 250,000" dir="ltr" inputmode="numeric" autocomplete="off" data-money />
+        <input class="num" id="transfer-amount" name="amount" required placeholder="مثلاً 250,000" dir="ltr" inputmode="numeric" autocomplete="off" data-money {% if wallets|length < 2 %}disabled{% endif %} />
       </label>
-      <button class="btn btn-primary" type="submit" style="margin-top:16px">انتقال</button>
+      <button class="btn btn-primary" type="submit" style="margin-top:16px" {% if wallets|length < 2 %}disabled{% endif %}>انتقال</button>
     </form>
   </section>
 </div>
